@@ -36,7 +36,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v3.2.3 Final</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v3.2.4 Final</p>
       </div>
 
       <!-- Tab Peran -->
@@ -456,10 +456,10 @@
     const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const fmtRp = (n) => 'Rp. ' + Number(n || 0).toLocaleString('id-ID');
 
-    let gurus = loadJSON(KEY_GURUS, DEFAULT_GURUS);
-    let cfg   = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, {}));
-    let logs  = loadJSON(KEY_LOGS, []);
-    let izins = loadJSON(KEY_IZIN, []);
+    let gurus   = loadJSON(KEY_GURUS, DEFAULT_GURUS);
+    let cfg     = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, {}));
+    let logs    = loadJSON(KEY_LOGS, []);
+    let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
 
     function showToast(msg, type = 'ok') {
@@ -695,11 +695,11 @@
         metode,
         waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
         tanggal: new Date().toLocaleDateString('id-ID'),
-        synced: !state.simOffline
+        synced: false
       };
       logs.push(rec);
       saveJSON(KEY_LOGS, logs);
-      showToast(state.simOffline ? 'Disimpan ke antrean offline.' : 'Absen ' + rec.jenis + ' berhasil dicatat.');
+      showToast(state.simOffline ? 'Disimpan ke antrean offline.' : 'Absen dicatat! Tekan Sinkronkan untuk kirim ke Sheets.');
       renderGuru();
       updateSyncUI();
     }
@@ -721,12 +721,14 @@
       izins.push({
         id: 'I' + Date.now(), guruId: state.session.id, guruNama: state.session.nama,
         jenis: document.getElementById('izinJenis').value, alasan,
-        tanggal: new Date().toLocaleDateString('id-ID'), status: 'Menunggu'
+        tanggal: new Date().toLocaleDateString('id-ID'), status: 'Menunggu',
+        synced: false
       });
       saveJSON(KEY_IZIN, izins);
       document.getElementById('izinAlasan').value = '';
       tutupModal('modalIzin');
-      showToast('Pengajuan izin dikirim ke Kepala Madrasah.');
+      updateSyncUI();
+      showToast('Pengajuan izin disimpan. Tekan Sinkronkan untuk kirim ke Sheets.');
     }
 
     function bukaModalJurnal() { bukaModal('modalJurnal'); }
@@ -734,12 +736,17 @@
       const kelas = document.getElementById('jurnalKelas').value.trim();
       const materi = document.getElementById('jurnalMateri').value.trim();
       if (!kelas || !materi) return showToast('Lengkapi kelas dan materi.', 'err');
-      jurnals.push({ guruId: state.session.id, guruNama: state.session.nama, kelas, materi, tanggal: new Date().toLocaleDateString('id-ID') });
+      jurnals.push({
+        guruId: state.session.id, guruNama: state.session.nama,
+        kelas, materi, tanggal: new Date().toLocaleDateString('id-ID'),
+        synced: false
+      });
       saveJSON(KEY_JURNAL, jurnals);
       document.getElementById('jurnalKelas').value = '';
       document.getElementById('jurnalMateri').value = '';
       tutupModal('modalJurnal');
-      showToast('Jurnal pembelajaran disimpan.');
+      updateSyncUI();
+      showToast('Jurnal disimpan. Tekan Sinkronkan untuk kirim ke Sheets.');
     }
 
     function hitungHonorGuru(gid) {
@@ -769,17 +776,78 @@
     }
 
     function updateSyncUI() {
-      const q = logs.filter(l => !l.synced).length;
-      document.getElementById('syncStatusText').textContent = `Antrean offline: ${q} data`;
+      const q = logs.filter(l => !l.synced).length
+              + izins.filter(i => !i.synced).length
+              + jurnals.filter(j => !j.synced).length;
+      const el = document.getElementById('syncStatusText');
+      if (el) el.textContent = `Antrean offline: ${q} data`;
     }
 
-    function sinkronisasiSekarang() {
-      if (state.simOffline) return showToast('Masih mode offline. Matikan simulasi offline dulu.', 'err');
-      logs.forEach(l => l.synced = true);
-      saveJSON(KEY_LOGS, logs);
-      updateSyncUI();
-      if (state.session.role === 'guru') renderGuru();
-      showToast('Semua data tersinkronisasi.');
+    async function kirimKeSheet(sheetName, row) {
+      if (!cfg.gasUrl) return false;
+      await fetch(cfg.gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ sheet: sheetName, row })
+      });
+      return true;
+    }
+
+    async function sinkronisasiSekarang() {
+      if (state.simOffline) {
+        return showToast('Masih mode offline. Matikan simulasi offline dulu.', 'err');
+      }
+      if (!cfg.gasUrl) {
+        logs.forEach(l => l.synced = true);
+        izins.forEach(i => i.synced = true);
+        jurnals.forEach(j => j.synced = true);
+        saveJSON(KEY_LOGS, logs);
+        saveJSON(KEY_IZIN, izins);
+        saveJSON(KEY_JURNAL, jurnals);
+        updateSyncUI();
+        if (state.session.role === 'guru') renderGuru();
+        return showToast('URL GAS belum diisi: antrean hanya ditandai lokal.');
+      }
+
+      const pendingLogs = logs.filter(l => !l.synced);
+      const pendingIzins = izins.filter(i => !i.synced);
+      const pendingJurnals = jurnals.filter(j => !j.synced);
+
+      if (!pendingLogs.length && !pendingIzins.length && !pendingJurnals.length) {
+        return showToast('Tidak ada antrean data baru.');
+      }
+
+      try {
+        for (const l of pendingLogs) {
+          await kirimKeSheet('Logs', [
+            l.id, l.tanggal, l.waktu, l.guruId, l.guruNama,
+            l.jenis, l.modeLabel, l.metode, l.jarak
+          ]);
+          l.synced = true;
+        }
+        for (const i of pendingIzins) {
+          await kirimKeSheet('Izin', [
+            i.id, i.tanggal, i.guruId, i.guruNama, i.jenis, i.alasan, i.status
+          ]);
+          i.synced = true;
+        }
+        for (const j of pendingJurnals) {
+          await kirimKeSheet('Jurnal', [
+            j.tanggal, j.guruId, j.guruNama, j.kelas, j.materi
+          ]);
+          j.synced = true;
+        }
+
+        saveJSON(KEY_LOGS, logs);
+        saveJSON(KEY_IZIN, izins);
+        saveJSON(KEY_JURNAL, jurnals);
+        updateSyncUI();
+        if (state.session.role === 'guru') renderGuru();
+        showToast('Antrean berhasil dikirim ke Google Sheets.');
+      } catch (err) {
+        showToast('Gagal sinkronisasi ke Sheets. Cek URL Web App.', 'err');
+      }
     }
 
     function tampilkanNotif() {
