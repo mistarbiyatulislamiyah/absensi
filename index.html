@@ -36,7 +36,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v3.2.4 Final</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v3.2.5 Final</p>
       </div>
 
       <!-- Tab Peran -->
@@ -58,12 +58,12 @@
             class="w-full rounded-xl border border-gray-200 bg-[#F6F7F5] px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-[#2E6F5E]/30" />
           <button type="button" onclick="togglePinVisibility('loginPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#2E6F5E]">Lihat</button>
         </div>
-        <p id="loginPinHint" class="text-[11px] text-gray-400 mt-1.5">Demo: Guru <b>1234</b> • Kamad <b>8888</b> • Admin <b>9999</b></p>
+        <p id="loginAuthBadge" class="text-[11px] text-gray-400 mt-1.5">Mode verifikasi: Google Sheets (jika URL GAS aktif)</p>
       </div>
 
       <p id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-4"></p>
 
-      <button type="button" onclick="prosesLogin()" class="w-full bg-[#2E6F5E] hover:bg-[#235649] text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm">
+      <button type="button" id="btnLogin" onclick="prosesLogin()" class="w-full bg-[#2E6F5E] hover:bg-[#235649] text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm">
         Masuk ke Sistem
       </button>
       <p class="text-[11px] text-center text-gray-400 mt-4">Sesi login otomatis aktif selama 12 jam di perangkat ini.</p>
@@ -305,7 +305,7 @@
             <input id="cfgQr" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
           </div>
           <div class="text-xs">
-            <label class="block text-gray-600 mb-1">URL Web App Google Apps Script (Opsional)</label>
+            <label class="block text-gray-600 mb-1">URL Web App Google Apps Script</label>
             <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
           </div>
           <button type="button" onclick="simpanConfigTeknis()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Pengaturan Teknis</button>
@@ -405,7 +405,7 @@
       <input id="formGuruId" type="text" placeholder="ID Guru (mis: G005)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
       <input id="formGuruNama" type="text" placeholder="Nama Lengkap" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
       <input id="formGuruJabatan" type="text" placeholder="Jabatan / Mapel" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
-      <input id="formGuruPin" type="text" inputmode="numeric" maxlength="6" placeholder="PIN (default: 1234)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <input id="formGuruPin" type="text" inputmode="numeric" maxlength="6" placeholder="PIN baru (kosongkan jika tidak ubah)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
       <select id="formGuruAktif" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]">
         <option value="true">Aktif</option>
         <option value="false">Nonaktif</option>
@@ -421,13 +421,16 @@
   <div id="printArea" class="print-only p-4 text-black"></div>
 
   <script>
+    // Tempel URL Web App GAS (/exec) di sini jika ingin semua HP otomatis terhubung ke Google Sheets
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzsG6YlkPDGr5DexYK1SRntQ7sutveYdMktub_UzG2XXg8MacYRoQuxMzICNJa03ztI/exec";
+
     // ---------- STATE & STORAGE KEYS ----------
-    const KEY_SESSION = 'misti_v323_session';
-    const KEY_GURUS   = 'misti_v323_gurus';
-    const KEY_CFG     = 'misti_v323_cfg';
-    const KEY_LOGS    = 'misti_v323_logs';
-    const KEY_IZIN    = 'misti_v323_izin';
-    const KEY_JURNAL  = 'misti_v323_jurnal';
+    const KEY_SESSION = 'misti_v325_session';
+    const KEY_GURUS   = 'misti_v325_gurus';
+    const KEY_CFG     = 'misti_v325_cfg';
+    const KEY_LOGS    = 'misti_v325_logs';
+    const KEY_IZIN    = 'misti_v325_izin';
+    const KEY_JURNAL  = 'misti_v325_jurnal';
 
     const DEFAULT_GURUS = [
       { id: 'G001', nama: 'Ali Musthafa, S.Kom', jabatan: 'Guru TIK / Operator', pin: '1234', aktif: true },
@@ -440,7 +443,7 @@
       lat: -7.0938, lng: 113.6812, radius: 50, jamMasuk: '07:00', qr: 'MISTI-PRAGAAN-2026',
       honorKbm: 25000, honorEvent: 50000,
       modeJenis: 'kbm', modeLabel: 'KBM Harian', panitiaIds: ['G001', 'G002'],
-      gasUrl: ''
+      gasUrl: DEFAULT_GAS_URL
     };
 
     let state = {
@@ -458,6 +461,7 @@
 
     let gurus   = loadJSON(KEY_GURUS, DEFAULT_GURUS);
     let cfg     = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, {}));
+    if (!cfg.gasUrl && DEFAULT_GAS_URL) cfg.gasUrl = DEFAULT_GAS_URL;
     let logs    = loadJSON(KEY_LOGS, []);
     let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
@@ -479,9 +483,25 @@
     function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // ---------- LOGIN ----------
-    function populateLoginGurus() {
+    // ---------- LOGIN (TERPUSAT KE GOOGLE SHEETS + FALLBACK LOKAL) ----------
+    async function populateLoginGurus() {
       const sel = document.getElementById('loginGuruSelect');
+      const badge = document.getElementById('loginAuthBadge');
+      if (cfg.gasUrl) {
+        badge.textContent = 'Autentikasi aktif: Server Google Sheets (SHA-256)';
+        try {
+          const res = await fetch(cfg.gasUrl + '?action=loginList');
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.gurus) && data.gurus.length) {
+            gurus = data.gurus.map(g => ({ id: g.id, nama: g.nama, jabatan: g.jabatan, aktif: true }));
+            saveJSON(KEY_GURUS, gurus);
+          }
+        } catch (e) {
+          badge.textContent = 'Offline: memakai daftar guru tersimpan';
+        }
+      } else {
+        badge.textContent = 'Mode demo lokal (isi URL GAS di Admin untuk login Sheets)';
+      }
       sel.innerHTML = gurus.filter(g => g.aktif).map(g => `<option value="${g.id}">${g.nama} (${g.id})</option>`).join('');
     }
 
@@ -498,24 +518,70 @@
       document.getElementById('loginError').classList.add('hidden');
     }
 
-    function prosesLogin() {
+    async function prosesLogin() {
       const pin = document.getElementById('loginPinInput').value.trim();
+      const gid = document.getElementById('loginGuruSelect').value;
       const err = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
       err.classList.add('hidden');
 
+      if (!pin) {
+        err.textContent = 'Masukkan PIN terlebih dahulu.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      // 1. Jika URL Web App GAS aktif -> verifikasi di server Google Sheets (tanpa kirim PIN ke browser)
+      if (cfg.gasUrl) {
+        btn.disabled = true;
+        btn.textContent = 'Memverifikasi...';
+        try {
+          const res = await fetch(cfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'login',
+              role: state.loginRole,
+              id: state.loginRole === 'guru' ? gid : '',
+              pin: pin
+            })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.session) {
+            saveJSON(KEY_SESSION, data.session);
+            state.session = data.session;
+            state.activeTab = 'beranda';
+            document.getElementById('loginPinInput').value = '';
+            renderApp();
+            return;
+          } else {
+            err.textContent = (data && data.message) ? data.message : 'ID atau PIN salah.';
+            err.classList.remove('hidden');
+            return;
+          }
+        } catch (e) {
+          err.textContent = 'Gagal terhubung ke server Google Sheets. Cek koneksi atau URL GAS.';
+          err.classList.remove('hidden');
+          return;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem';
+        }
+      }
+
+      // 2. Fallback demo lokal hanya bila URL GAS belum diisi
       let sessionData = null;
       if (state.loginRole === 'kamad') {
         if (pin !== '8888') { err.textContent = 'PIN Kepala Madrasah salah.'; err.classList.remove('hidden'); return; }
-        sessionData = { role: 'kamad', id: 'KAMAD', nama: 'K. Muhtaram, S.Th.I, M.Pd.I', exp: Date.now() + 12 * 3600e3 };
+        sessionData = { role: 'kamad', id: 'KAMAD', nama: 'K. Muhtaram, S.Th.I, M.Pd.I', exp: Date.now() + 12 * 3600e3, token: '' };
       } else if (state.loginRole === 'admin') {
         if (pin !== '9999') { err.textContent = 'PIN Admin / Operator salah.'; err.classList.remove('hidden'); return; }
-        sessionData = { role: 'admin', id: 'ADMIN', nama: 'Ali Musthafa, S.Kom', exp: Date.now() + 12 * 3600e3 };
+        sessionData = { role: 'admin', id: 'ADMIN', nama: 'Ali Musthafa, S.Kom', exp: Date.now() + 12 * 3600e3, token: '' };
       } else {
-        const gid = document.getElementById('loginGuruSelect').value;
         const g = gurus.find(x => x.id === gid);
         if (!g || !g.aktif) { err.textContent = 'Akun guru tidak aktif.'; err.classList.remove('hidden'); return; }
-        if (pin !== g.pin) { err.textContent = 'PIN guru salah.'; err.classList.remove('hidden'); return; }
-        sessionData = { role: 'guru', id: g.id, nama: g.nama, jabatan: g.jabatan, exp: Date.now() + 12 * 3600e3 };
+        if (pin !== (g.pin || '1234')) { err.textContent = 'PIN guru salah.'; err.classList.remove('hidden'); return; }
+        sessionData = { role: 'guru', id: g.id, nama: g.nama, jabatan: g.jabatan, exp: Date.now() + 12 * 3600e3, token: '' };
       }
 
       saveJSON(KEY_SESSION, sessionData);
@@ -989,13 +1055,13 @@
       showToast('Pengaturan teknis GPS & QR disimpan.');
     }
 
-    // ---------- CRUD GURU ----------
+    // ---------- CRUD GURU (TERHUBUNG KE SHEET "Users") ----------
     function renderGuruList(cid) {
       document.getElementById(cid).innerHTML = gurus.map((g, i) => `
         <div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-gray-800 truncate">${g.nama} <span class="text-[10px] ${g.aktif?'text-emerald-600':'text-red-500'}">(${g.aktif?'Aktif':'Nonaktif'})</span></div>
-            <div class="text-[10px] text-gray-500">${g.id} • ${g.jabatan} • PIN: ${g.pin}</div>
+            <div class="text-[10px] text-gray-500">${g.id} • ${g.jabatan}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" onclick="bukaModalGuru(${i})" class="px-2 py-1 rounded-lg bg-white border text-gray-700 font-semibold">Edit</button>
@@ -1012,38 +1078,80 @@
         document.getElementById('formGuruId').value = g.id;
         document.getElementById('formGuruNama').value = g.nama;
         document.getElementById('formGuruJabatan').value = g.jabatan;
-        document.getElementById('formGuruPin').value = g.pin;
+        document.getElementById('formGuruPin').value = '';
         document.getElementById('formGuruAktif').value = String(g.aktif);
       } else {
         document.getElementById('modalGuruTitle').textContent = 'Tambah Akun Guru';
         document.getElementById('formGuruId').value = 'G00' + (gurus.length + 1);
         document.getElementById('formGuruNama').value = '';
         document.getElementById('formGuruJabatan').value = '';
-        document.getElementById('formGuruPin').value = '1234';
+        document.getElementById('formGuruPin').value = '';
         document.getElementById('formGuruAktif').value = 'true';
       }
       bukaModal('modalGuruForm');
     }
 
-    function simpanGuru() {
+    async function simpanGuru() {
       const idx = parseInt(document.getElementById('formGuruIdx').value, 10);
+      const pinBaru = document.getElementById('formGuruPin').value.trim();
       const data = {
         id: document.getElementById('formGuruId').value.trim(),
+        role: 'guru',
         nama: document.getElementById('formGuruNama').value.trim(),
         jabatan: document.getElementById('formGuruJabatan').value.trim() || 'Guru',
-        pin: document.getElementById('formGuruPin').value.trim() || '1234',
         aktif: document.getElementById('formGuruAktif').value === 'true'
       };
       if (!data.id || !data.nama) return showToast('ID dan Nama wajib diisi.', 'err');
-      if (idx >= 0) gurus[idx] = data; else gurus.push(data);
+
+      if (cfg.gasUrl && state.session && state.session.token) {
+        try {
+          const res = await fetch(cfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upsertUser',
+              token: state.session.token,
+              user: Object.assign({}, data, { pin: pinBaru })
+            })
+          });
+          const out = await res.json();
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal simpan ke Sheet Users.', 'err');
+        } catch (e) {
+          return showToast('Gagal menghubungi server Google Sheets.', 'err');
+        }
+      }
+
+      if (idx >= 0) {
+        gurus[idx] = Object.assign({}, gurus[idx], data, pinBaru ? { pin: pinBaru } : {});
+      } else {
+        gurus.push(Object.assign({}, data, { pin: pinBaru || '1234' }));
+      }
       saveJSON(KEY_GURUS, gurus);
       tutupModal('modalGuruForm');
       showToast('Data akun guru disimpan.');
       renderApp();
     }
 
-    function hapusGuru(idx) {
+    async function hapusGuru(idx) {
       if (gurus.length <= 1) return showToast('Minimal harus ada 1 akun guru.', 'err');
+      const target = gurus[idx];
+      if (cfg.gasUrl && state.session && state.session.token) {
+        try {
+          const res = await fetch(cfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'deleteUser',
+              token: state.session.token,
+              id: target.id
+            })
+          });
+          const out = await res.json();
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal hapus dari Sheet Users.', 'err');
+        } catch (e) {
+          return showToast('Gagal menghubungi server Google Sheets.', 'err');
+        }
+      }
       gurus.splice(idx, 1);
       saveJSON(KEY_GURUS, gurus);
       showToast('Akun guru dihapus.');
