@@ -39,7 +39,6 @@
         <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v3.2.5 Final</p>
       </div>
 
-      <!-- Tab Peran -->
       <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
         <button type="button" onclick="setLoginRole('guru')" id="tabLoginGuru" class="py-2 rounded-lg text-xs font-semibold transition bg-[#2E6F5E] text-white">Guru</button>
         <button type="button" onclick="setLoginRole('kamad')" id="tabLoginKamad" class="py-2 rounded-lg text-xs font-semibold transition text-gray-600">Kamad</button>
@@ -73,7 +72,6 @@
   <!-- ==================== APLIKASI UTAMA ==================== -->
   <div id="appShell" class="hidden w-full max-w-md min-h-screen bg-[#F6F7F5] relative flex flex-col">
 
-    <!-- Header Sticky -->
     <header class="sticky top-0 z-30 bg-[#2E6F5E] text-white px-4 py-3 flex items-center justify-between shadow-sm">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-full bg-white text-[#2E6F5E] flex items-center justify-center font-bold text-sm shrink-0">MI</div>
@@ -90,7 +88,6 @@
       </div>
     </header>
 
-    <!-- Bar Status Online / Simulasi Offline -->
     <div class="bg-white border-b border-gray-100 px-4 py-2 flex items-center justify-between text-xs">
       <div class="flex items-center gap-2">
         <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -105,15 +102,11 @@
       </label>
     </div>
 
-    <!-- Konten Utama -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
-
-      <!-- Toast Inline -->
       <div id="toastBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-sm"></div>
 
       <!-- ==================== VIEW: GURU ==================== -->
       <div id="viewGuru" class="space-y-4">
-        <!-- Kartu Profil -->
         <section id="secGuruBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -131,7 +124,6 @@
           </div>
         </section>
 
-        <!-- Kartu Lokasi & GPS -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -156,58 +148,33 @@
           </div>
         </section>
 
-        <!-- Grid Tombol Aksi 2x3 -->
         <section class="grid grid-cols-2 gap-3">
           <button type="button" onclick="mulaiAbsen('masuk')" class="text-left bg-[#2E6F5E] text-white rounded-2xl p-4 shadow-sm active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-            </div>
             <div class="text-sm font-bold">Absen Masuk</div>
             <div class="text-[11px] text-white/80">GPS & Kamera Selfie</div>
           </button>
-
           <button type="button" onclick="mulaiAbsen('pulang')" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-            </div>
             <div class="text-sm font-bold">Absen Pulang</div>
             <div class="text-[11px] text-gray-500">Selesai Tugas</div>
           </button>
-
           <button type="button" onclick="bukaModalQr()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"/></svg>
-            </div>
             <div class="text-sm font-bold">Scan QR Cadangan</div>
             <div class="text-[11px] text-gray-500">Alternatif GPS</div>
           </button>
-
           <button type="button" onclick="bukaModalIzin()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            </div>
             <div class="text-sm font-bold">Ajukan Izin / Dinas</div>
             <div class="text-[11px] text-gray-500">Persetujuan Kamad</div>
           </button>
-
           <button type="button" onclick="bukaModalJurnal()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-            </div>
             <div class="text-sm font-bold">Jurnal & Pengganti</div>
             <div class="text-[11px] text-gray-500">Catat Pembelajaran</div>
           </button>
-
           <button type="button" onclick="bukaModalHonorGuru()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center mb-3">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v10m-2.5-7.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/></svg>
-            </div>
             <div class="text-sm font-bold">Rekap & Honor</div>
             <div class="text-[11px] text-gray-500">Estimasi Otomatis</div>
           </button>
         </section>
 
-        <!-- Banner Sinkronisasi Google Sheets -->
         <section class="bg-[#E8F1EE] border border-[#2E6F5E]/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-bold text-[#2E6F5E]">Sinkronisasi Google Sheets</div>
@@ -216,7 +183,6 @@
           <button type="button" onclick="sinkronisasiSekarang()" class="shrink-0 whitespace-nowrap bg-[#2E6F5E] text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Sinkronkan</button>
         </section>
 
-        <!-- Riwayat Hari Ini -->
         <section id="secGuruRiwayat" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-gray-900">Riwayat Hari Ini</h2>
@@ -226,15 +192,13 @@
         </section>
       </div>
 
-      <!-- ==================== VIEW: KEPALA MADRASAH (KAMAD) ==================== -->
+      <!-- ==================== VIEW: KAMAD ==================== -->
       <div id="viewKamad" class="hidden space-y-4">
         <section id="secKamadBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="text-xs font-semibold text-[#2E6F5E] mb-1">Panel Kepala Madrasah</div>
           <div class="text-base font-bold text-gray-900">K. Muhtaram, S.Th.I, M.Pd.I</div>
-          <div class="text-xs text-gray-500">Otoritas Tarif Honor, Persetujuan Izin, Panitia & Laporan</div>
         </section>
 
-        <!-- Tarif Honor Otomatis -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <h2 class="text-sm font-bold text-gray-900">Kebijakan Tarif Honor (Otomatis)</h2>
           <div class="grid grid-cols-2 gap-3">
@@ -250,16 +214,13 @@
           <button type="button" onclick="simpanTarifHonor()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Tarif Honor</button>
         </section>
 
-        <!-- Mode Kegiatan & Panitia (Kamad) -->
         <section id="kamadModePanel" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3"></section>
 
-        <!-- Persetujuan Izin -->
         <section id="secKamadIzin" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <h2 class="text-sm font-bold text-gray-900">Persetujuan Izin / Dinas</h2>
           <div id="listIzinKamad" class="space-y-2 text-xs text-gray-500">Belum ada pengajuan izin.</div>
         </section>
 
-        <!-- Kelola Akun Guru (Kamad) -->
         <section id="secKamadGuru" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-gray-900">Kelola Akun Guru</h2>
@@ -268,7 +229,6 @@
           <div id="listGuruKamad" class="space-y-2"></div>
         </section>
 
-        <!-- Laporan & Cetak A4 Terpisah -->
         <section id="secKamadLaporan" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <h2 class="text-sm font-bold text-gray-900">Rekap Honor Otomatis & Cetak A4</h2>
           <div id="ringkasanHonorKamad" class="space-y-2 text-xs"></div>
@@ -280,20 +240,17 @@
         </section>
       </div>
 
-      <!-- ==================== VIEW: ADMIN / OPERATOR ==================== -->
+      <!-- ==================== VIEW: ADMIN ==================== -->
       <div id="viewAdmin" class="hidden space-y-4">
         <section id="secAdminBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="text-xs font-semibold text-[#2E6F5E] mb-1">Panel Admin / Operator</div>
           <div class="text-base font-bold text-gray-900">Ali Musthafa, S.Kom</div>
-          <div class="text-xs text-gray-500">Pengaturan Teknis GPS/QR, Mode Kegiatan, Akun & Log Sistem</div>
         </section>
 
-        <!-- Mode Kegiatan & Panitia (Admin) -->
         <section id="adminModePanel" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3"></section>
 
-        <!-- Pengaturan Teknis GPS & QR -->
         <section id="secAdminGps" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
-          <h2 class="text-sm font-bold text-gray-900">Pengaturan Teknis GPS & Kode QR</h2>
+          <h2 class="text-sm font-bold text-gray-900">Pengaturan Teknis GPS, QR & GAS</h2>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div><label class="block text-gray-600 mb-1">Latitude Sekolah</label><input id="cfgLat" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
             <div><label class="block text-gray-600 mb-1">Longitude Sekolah</label><input id="cfgLng" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
@@ -311,7 +268,6 @@
           <button type="button" onclick="simpanConfigTeknis()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Pengaturan Teknis</button>
         </section>
 
-        <!-- Kelola Akun Guru (Admin) -->
         <section id="secAdminGuru" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-gray-900">Kelola Akun Guru</h2>
@@ -320,28 +276,36 @@
           <div id="listGuruAdmin" class="space-y-2"></div>
         </section>
 
-        <!-- Log Teknis Kehadiran -->
         <section id="secAdminLog" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2">
           <h2 class="text-sm font-bold text-gray-900">Log Teknis Kehadiran (Read-Only)</h2>
           <div id="listLogAdmin" class="space-y-2 text-xs text-gray-600">Belum ada log.</div>
         </section>
       </div>
-    <footer class="text-center text-[11px] text-gray-400 pt-2 pb-4">
-  Dikemb.angkan oleh Ali Musthafa, S.Kom
-</footer
+
+      <footer class="text-center text-[11px] text-gray-400 pt-2 pb-4">
+        Dikembangkan oleh Ali Musthafa, S.Kom
+      </footer>
     </main>
 
-    <!-- Bottom Navigation Bar Dinamis -->
-    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-1.5 z-30 flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"></nav>
+    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-1.5 z-30 flex items-center justify-around"></nav>
   </div>
 
   <!-- ==================== MODALS ==================== -->
   <div id="modalSelfie" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
       <h3 class="font-bold text-sm text-gray-900" id="selfieTitle">Konfirmasi Absen</h3>
-      <div class="bg-[#F6F7F5] rounded-xl h-36 flex flex-col items-center justify-center text-gray-500 text-xs border border-dashed border-gray-300">
-        <svg class="w-10 h-10 text-[#2E6F5E] mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-        Simulasi Kamera Selfie Aktif
+      <div id="selfieBox" class="bg-[#F6F7F5] rounded-xl h-44 flex flex-col items-center justify-center text-gray-500 text-xs border border-dashed border-gray-300 overflow-hidden relative">
+        <video id="selfieVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <img id="selfiePreview" class="hidden w-full h-full object-cover" alt="Foto selfie" />
+        <canvas id="selfieCanvas" class="hidden"></canvas>
+        <div id="selfieFallback" class="flex flex-col items-center px-3 text-center">
+          <svg class="w-9 h-9 text-[#2E6F5E] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span id="selfieStatus">Menyiapkan kamera depan...</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="ambilFotoSelfie()" class="flex-1 py-2 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-xs font-semibold">Ambil Foto</button>
+        <button type="button" onclick="ulangFotoSelfie()" class="px-3 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Ulang</button>
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="tutupModal('modalSelfie')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Batal</button>
@@ -416,14 +380,11 @@
     </div>
   </div>
 
-  <!-- ==================== PRINT AREA A4 (TERSEMBUNYI DI LAYAR) ==================== -->
   <div id="printArea" class="print-only p-4 text-black"></div>
 
   <script>
-    // Tempel URL Web App GAS (/exec) di sini jika ingin semua HP otomatis terhubung ke Google Sheets
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzsG6YlkPDGr5DexYK1SRntQ7sutveYdMktub_UzG2XXg8MacYRoQuxMzICNJa03ztI/exec";
+    const GAS_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbzsG6YlkPDGr5DexYK1SRntQ7sutveYdMktub_UzG2XXg8MacYRoQuxMzICNJa03ztI/exec"; // Opsional: isi URL .../exec jika ingin otomatis terisi
 
-    // ---------- STATE & STORAGE KEYS ----------
     const KEY_SESSION = 'misti_v325_session';
     const KEY_GURUS   = 'misti_v325_gurus';
     const KEY_CFG     = 'misti_v325_cfg';
@@ -442,7 +403,7 @@
       lat: -7.0938, lng: 113.6812, radius: 50, jamMasuk: '07:00', qr: 'MISTI-PRAGAAN-2026',
       honorKbm: 25000, honorEvent: 50000,
       modeJenis: 'kbm', modeLabel: 'KBM Harian', panitiaIds: ['G001', 'G002'],
-      gasUrl: DEFAULT_GAS_URL
+      gasUrl: GAS_URL_DEFAULT
     };
 
     let state = {
@@ -454,13 +415,16 @@
       activeTab: 'beranda'
     };
 
+    let selfieStream = null;
+    let selfieFotoData = '';
+
     const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
     const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const fmtRp = (n) => 'Rp. ' + Number(n || 0).toLocaleString('id-ID');
 
     let gurus   = loadJSON(KEY_GURUS, DEFAULT_GURUS);
     let cfg     = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, {}));
-    if (!cfg.gasUrl && DEFAULT_GAS_URL) cfg.gasUrl = DEFAULT_GAS_URL;
+    if (!cfg.gasUrl && GAS_URL_DEFAULT) cfg.gasUrl = GAS_URL_DEFAULT;
     let logs    = loadJSON(KEY_LOGS, []);
     let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
@@ -480,14 +444,19 @@
     }
 
     function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function tutupModal(id) {
+      if (id === 'modalSelfie') {
+        hentikanKameraSelfie();
+        selfieFotoData = '';
+      }
+      document.getElementById(id).classList.add('hidden');
+    }
 
-    // ---------- LOGIN (TERPUSAT KE GOOGLE SHEETS + FALLBACK LOKAL) ----------
     async function populateLoginGurus() {
       const sel = document.getElementById('loginGuruSelect');
       const badge = document.getElementById('loginAuthBadge');
       if (cfg.gasUrl) {
-        badge.textContent = 'Autentikasi aktif: Server Google Sheets (SHA-256)';
+        badge.textContent = 'Autentikasi aktif: Server Google Sheets';
         try {
           const res = await fetch(cfg.gasUrl + '?action=loginList');
           const data = await res.json();
@@ -508,9 +477,7 @@
       state.loginRole = role;
       ['guru', 'kamad', 'admin'].forEach(r => {
         const b = document.getElementById('tabLogin' + r.charAt(0).toUpperCase() + r.slice(1));
-        b.className = r === role
-          ? 'py-2 rounded-lg text-xs font-semibold transition bg-[#2E6F5E] text-white'
-          : 'py-2 rounded-lg text-xs font-semibold transition text-gray-600';
+        b.className = r === role ? 'py-2 rounded-lg text-xs font-semibold transition bg-[#2E6F5E] text-white' : 'py-2 rounded-lg text-xs font-semibold transition text-gray-600';
       });
       document.getElementById('loginGuruSelectWrap').classList.toggle('hidden', role !== 'guru');
       document.getElementById('loginPinLabel').textContent = role === 'guru' ? 'PIN Guru' : (role === 'kamad' ? 'PIN Kepala Madrasah' : 'PIN Admin / Operator');
@@ -523,14 +490,8 @@
       const err = document.getElementById('loginError');
       const btn = document.getElementById('btnLogin');
       err.classList.add('hidden');
+      if (!pin) { err.textContent = 'Masukkan PIN terlebih dahulu.'; err.classList.remove('hidden'); return; }
 
-      if (!pin) {
-        err.textContent = 'Masukkan PIN terlebih dahulu.';
-        err.classList.remove('hidden');
-        return;
-      }
-
-      // 1. Jika URL Web App GAS aktif -> verifikasi di server Google Sheets (tanpa kirim PIN ke browser)
       if (cfg.gasUrl) {
         btn.disabled = true;
         btn.textContent = 'Memverifikasi...';
@@ -538,12 +499,7 @@
           const res = await fetch(cfg.gasUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'login',
-              role: state.loginRole,
-              id: state.loginRole === 'guru' ? gid : '',
-              pin: pin
-            })
+            body: JSON.stringify({ action: 'login', role: state.loginRole, id: state.loginRole === 'guru' ? gid : '', pin })
           });
           const data = await res.json();
           if (data && data.status === 'ok' && data.session) {
@@ -553,13 +509,12 @@
             document.getElementById('loginPinInput').value = '';
             renderApp();
             return;
-          } else {
-            err.textContent = (data && data.message) ? data.message : 'ID atau PIN salah.';
-            err.classList.remove('hidden');
-            return;
           }
+          err.textContent = (data && data.message) ? data.message : 'ID atau PIN salah.';
+          err.classList.remove('hidden');
+          return;
         } catch (e) {
-          err.textContent = 'Gagal terhubung ke server Google Sheets. Cek koneksi atau URL GAS.';
+          err.textContent = 'Gagal terhubung ke server Google Sheets.';
           err.classList.remove('hidden');
           return;
         } finally {
@@ -568,7 +523,6 @@
         }
       }
 
-      // 2. Fallback demo lokal hanya bila URL GAS belum diisi
       let sessionData = null;
       if (state.loginRole === 'kamad') {
         if (pin !== '8888') { err.textContent = 'PIN Kepala Madrasah salah.'; err.classList.remove('hidden'); return; }
@@ -578,8 +532,7 @@
         sessionData = { role: 'admin', id: 'ADMIN', nama: 'Ali Musthafa, S.Kom', exp: Date.now() + 12 * 3600e3, token: '' };
       } else {
         const g = gurus.find(x => x.id === gid);
-        if (!g || !g.aktif) { err.textContent = 'Akun guru tidak aktif.'; err.classList.remove('hidden'); return; }
-        if (pin !== (g.pin || '1234')) { err.textContent = 'PIN guru salah.'; err.classList.remove('hidden'); return; }
+        if (!g || !g.aktif || pin !== (g.pin || '1234')) { err.textContent = 'ID atau PIN guru salah.'; err.classList.remove('hidden'); return; }
         sessionData = { role: 'guru', id: g.id, nama: g.nama, jabatan: g.jabatan, exp: Date.now() + 12 * 3600e3, token: '' };
       }
 
@@ -591,6 +544,7 @@
     }
 
     function logout() {
+      hentikanKameraSelfie();
       localStorage.removeItem(KEY_SESSION);
       state.session = null;
       document.getElementById('appShell').classList.add('hidden');
@@ -598,57 +552,35 @@
       populateLoginGurus();
     }
 
-    // ---------- BOTTOM NAV (SVG ICONS) ----------
-    const NAV_ICONS = {
-      home: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
-      clock: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>',
-      book: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>',
-      doc: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
-      user: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20a8 8 0 0116 0"/></svg>',
-      users: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm8 4a3 3 0 013 3v3m-4-11a3 3 0 010 5.8"/></svg>',
-      print: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>',
-      pin: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
-      log: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>'
-    };
-
     function renderBottomNav() {
       const role = state.session.role;
-      let items = [];
-      if (role === 'guru') {
-        items = [
-          { key: 'beranda', label: 'Beranda', icon: 'home', target: 'secGuruBeranda' },
-          { key: 'riwayat', label: 'Riwayat', icon: 'clock', target: 'secGuruRiwayat' },
-          { key: 'jurnal', label: 'Jurnal', icon: 'book', action: bukaModalJurnal },
-          { key: 'izin', label: 'Izin', icon: 'doc', action: bukaModalIzin },
-          { key: 'profil', label: 'Profil', icon: 'user', action: bukaModalHonorGuru }
-        ];
-      } else if (role === 'kamad') {
-        items = [
-          { key: 'beranda', label: 'Beranda', icon: 'home', target: 'secKamadBeranda' },
-          { key: 'izin', label: 'Izin', icon: 'doc', target: 'secKamadIzin' },
-          { key: 'guru', label: 'Guru', icon: 'users', target: 'secKamadGuru' },
-          { key: 'laporan', label: 'Laporan', icon: 'print', target: 'secKamadLaporan' }
-        ];
-      } else {
-        items = [
-          { key: 'beranda', label: 'Beranda', icon: 'home', target: 'secAdminBeranda' },
-          { key: 'gps', label: 'GPS & QR', icon: 'pin', target: 'secAdminGps' },
-          { key: 'guru', label: 'Guru', icon: 'users', target: 'secAdminGuru' },
-          { key: 'log', label: 'Log', icon: 'log', target: 'secAdminLog' }
-        ];
-      }
+      let items = role === 'guru'
+        ? [
+            { key: 'beranda', label: 'Beranda', target: 'secGuruBeranda' },
+            { key: 'riwayat', label: 'Riwayat', target: 'secGuruRiwayat' },
+            { key: 'jurnal', label: 'Jurnal', action: bukaModalJurnal },
+            { key: 'izin', label: 'Izin', action: bukaModalIzin },
+            { key: 'profil', label: 'Profil', action: bukaModalHonorGuru }
+          ]
+        : role === 'kamad'
+          ? [
+              { key: 'beranda', label: 'Beranda', target: 'secKamadBeranda' },
+              { key: 'izin', label: 'Izin', target: 'secKamadIzin' },
+              { key: 'guru', label: 'Guru', target: 'secKamadGuru' },
+              { key: 'laporan', label: 'Laporan', target: 'secKamadLaporan' }
+            ]
+          : [
+              { key: 'beranda', label: 'Beranda', target: 'secAdminBeranda' },
+              { key: 'gps', label: 'GPS & GAS', target: 'secAdminGps' },
+              { key: 'guru', label: 'Guru', target: 'secAdminGuru' },
+              { key: 'log', label: 'Log', target: 'secAdminLog' }
+            ];
 
-      const nav = document.getElementById('bottomNav');
-      nav.innerHTML = items.map(it => {
-        const active = state.activeTab === it.key;
-        const color = active ? 'text-[#2E6F5E]' : 'text-gray-500';
-        const dot = active ? '<span class="w-1 h-1 rounded-full bg-[#2E6F5E] mb-0.5"></span>' : '<span class="w-1 h-1 mb-0.5"></span>';
-        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 ${color}">
-          ${dot}${NAV_ICONS[it.icon]}
-          <span class="text-[10px] font-semibold">${it.label}</span>
-        </button>`;
-      }).join('');
       window.__navItems = items;
+      document.getElementById('bottomNav').innerHTML = items.map(it => {
+        const active = state.activeTab === it.key;
+        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-1 text-[10px] font-semibold ${active ? 'text-[#2E6F5E]' : 'text-gray-500'}">${it.label}</button>`;
+      }).join('');
     }
 
     function navClick(key) {
@@ -656,14 +588,10 @@
       if (!it) return;
       state.activeTab = key;
       renderBottomNav();
-      if (it.action) { it.action(); return; }
-      if (it.target) {
-        const el = document.getElementById(it.target);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (it.action) return it.action();
+      if (it.target) document.getElementById(it.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // ---------- RENDER APP ----------
     function renderApp() {
       if (!state.session) return logout();
       document.getElementById('loginScreen').classList.add('hidden');
@@ -684,16 +612,14 @@
 
     function renderGuru() {
       const s = state.session;
-      const inisial = s.nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-      document.getElementById('guruAvatar').textContent = inisial;
+      document.getElementById('guruAvatar').textContent = s.nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
       document.getElementById('guruNama').textContent = s.nama;
       document.getElementById('guruInfo').textContent = `${s.id} • ${s.jabatan || 'Guru'}`;
       document.getElementById('badgeModeAktif').textContent = cfg.modeLabel;
 
       const bp = document.getElementById('badgePanitiaStatus');
-      if (cfg.modeJenis === 'kbm') {
-        bp.classList.add('hidden');
-      } else {
+      if (cfg.modeJenis === 'kbm') bp.classList.add('hidden');
+      else {
         const ok = (cfg.panitiaIds || []).includes(s.id);
         bp.classList.remove('hidden');
         bp.textContent = ok ? 'Panitia Terdaftar' : 'Bukan Panitia Event';
@@ -731,49 +657,129 @@
         state.gpsJarak = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
         updateGpsUI();
         showToast('Lokasi GPS asli diperbarui.');
-      }, () => showToast('Gagal mengambil GPS asli. Gunakan simulasi.', 'err'));
+      }, () => showToast('Gagal mengambil GPS asli.', 'err'));
     }
 
     function bolehAbsenEvent() {
-      if (cfg.modeJenis === 'kbm') return true;
-      return (cfg.panitiaIds || []).includes(state.session.id);
+      return cfg.modeJenis === 'kbm' || (cfg.panitiaIds || []).includes(state.session.id);
     }
 
-    function mulaiAbsen(jenis) {
-      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada kegiatan ' + cfg.modeLabel, 'err');
+    async function mulaiAbsen(jenis) {
+      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada ' + cfg.modeLabel, 'err');
       if (state.gpsJarak > cfg.radius) return showToast('Di luar radius sekolah! Gunakan Scan QR Cadangan.', 'err');
       state.pendingAbsenJenis = jenis;
       document.getElementById('selfieTitle').textContent = jenis === 'masuk' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang';
       bukaModal('modalSelfie');
+      await mulaiKameraSelfie();
     }
 
-    function konfirmasiAbsen(metode = 'GPS + Selfie') {
-      tutupModal('modalSelfie');
-      const rec = {
-        id: 'L' + Date.now(),
+    async function mulaiKameraSelfie() {
+      selfieFotoData = '';
+      const video = document.getElementById('selfieVideo');
+      const preview = document.getElementById('selfiePreview');
+      const fallback = document.getElementById('selfieFallback');
+      const status = document.getElementById('selfieStatus');
+      preview.classList.add('hidden');
+      video.classList.add('hidden');
+      fallback.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Browser tidak mendukung kamera langsung.';
+        return;
+      }
+      try {
+        hentikanKameraSelfie();
+        selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = selfieStream;
+        video.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } catch (err) {
+        status.textContent = 'Izin kamera ditolak/tidak tersedia — absen tetap bisa dikirim.';
+      }
+    }
+
+    function ambilFotoSelfie() {
+      const video = document.getElementById('selfieVideo');
+      const canvas = document.getElementById('selfieCanvas');
+      const preview = document.getElementById('selfiePreview');
+      if (!selfieStream || !video.videoWidth) return showToast('Kamera belum aktif.', 'err');
+
+      const scale = Math.min(1, 640 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      selfieFotoData = canvas.toDataURL('image/jpeg', 0.7);
+      preview.src = selfieFotoData;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+      hentikanKameraSelfie();
+      showToast('Foto selfie berhasil diambil.');
+    }
+
+    function ulangFotoSelfie() { mulaiKameraSelfie(); }
+    function hentikanKameraSelfie() {
+      if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+    }
+
+    async function konfirmasiAbsen(metodeOverride) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const logId = 'L' + Date.now();
+      const tanggal = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      const waktu = `${pad(now.getHours())}.${pad(now.getMinutes())} WIB`;
+      const metode = metodeOverride || (selfieFotoData ? 'GPS + Selfie' : 'GPS');
+
+      const payload = {
+        action: 'absen',
+        token: (state.session && state.session.token) ? state.session.token : '',
+        id: logId,
+        tanggal,
+        waktu,
         guruId: state.session.id,
-        guruNama: state.session.nama,
+        nama: state.session.nama,
         jenis: state.pendingAbsenJenis,
-        modeJenis: cfg.modeJenis,
-        modeLabel: cfg.modeLabel,
-        jarak: state.gpsJarak,
+        mode: cfg.modeLabel,
         metode,
-        waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
-        tanggal: new Date().toLocaleDateString('id-ID'),
-        synced: false
+        jarak: state.gpsJarak,
+        selfieBase64: selfieFotoData || ''
       };
-      logs.push(rec);
+
+      let synced = false;
+      let fotoUrl = '';
+
+      if (cfg.gasUrl && state.session.token && !state.simOffline) {
+        try {
+          const res = await fetch(cfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const out = await res.json();
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
+          synced = true;
+          fotoUrl = out.selfieUrl || '';
+        } catch (err) {
+          showToast('Gagal kirim ke server, disimpan ke antrean offline.', 'err');
+        }
+      }
+
+      logs.push({
+        id: logId, guruId: state.session.id, guruNama: state.session.nama,
+        jenis: state.pendingAbsenJenis, modeJenis: cfg.modeJenis, modeLabel: cfg.modeLabel,
+        jarak: state.gpsJarak, metode, waktu, tanggal, synced, fotoUrl
+      });
       saveJSON(KEY_LOGS, logs);
-      showToast(state.simOffline ? 'Disimpan ke antrean offline.' : 'Absen dicatat! Tekan Sinkronkan untuk kirim ke Sheets.');
+      tutupModal('modalSelfie');
       renderGuru();
       updateSyncUI();
+      showToast(synced ? 'Absensi tercatat di Logs.' : 'Disimpan ke antrean offline.');
     }
 
     function bukaModalQr() { bukaModal('modalQr'); }
     function verifikasiQr() {
-      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada ' + cfg.modeLabel, 'err');
-      const kode = document.getElementById('inputQrKode').value.trim();
-      if (kode !== cfg.qr) return showToast('Kode QR tidak sesuai.', 'err');
+      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia.', 'err');
+      if (document.getElementById('inputQrKode').value.trim() !== cfg.qr) return showToast('Kode QR tidak sesuai.', 'err');
       tutupModal('modalQr');
       state.pendingAbsenJenis = 'masuk';
       konfirmasiAbsen('Scan QR Cadangan');
@@ -783,17 +789,12 @@
     function kirimIzin() {
       const alasan = document.getElementById('izinAlasan').value.trim();
       if (!alasan) return showToast('Isi keterangan izin terlebih dahulu.', 'err');
-      izins.push({
-        id: 'I' + Date.now(), guruId: state.session.id, guruNama: state.session.nama,
-        jenis: document.getElementById('izinJenis').value, alasan,
-        tanggal: new Date().toLocaleDateString('id-ID'), status: 'Menunggu',
-        synced: false
-      });
+      izins.push({ id: 'I' + Date.now(), guruId: state.session.id, guruNama: state.session.nama, jenis: document.getElementById('izinJenis').value, alasan, tanggal: new Date().toLocaleDateString('id-ID'), status: 'Menunggu', synced: false });
       saveJSON(KEY_IZIN, izins);
       document.getElementById('izinAlasan').value = '';
       tutupModal('modalIzin');
       updateSyncUI();
-      showToast('Pengajuan izin disimpan. Tekan Sinkronkan untuk kirim ke Sheets.');
+      showToast('Pengajuan izin disimpan.');
     }
 
     function bukaModalJurnal() { bukaModal('modalJurnal'); }
@@ -801,17 +802,13 @@
       const kelas = document.getElementById('jurnalKelas').value.trim();
       const materi = document.getElementById('jurnalMateri').value.trim();
       if (!kelas || !materi) return showToast('Lengkapi kelas dan materi.', 'err');
-      jurnals.push({
-        guruId: state.session.id, guruNama: state.session.nama,
-        kelas, materi, tanggal: new Date().toLocaleDateString('id-ID'),
-        synced: false
-      });
+      jurnals.push({ guruId: state.session.id, guruNama: state.session.nama, kelas, materi, tanggal: new Date().toLocaleDateString('id-ID'), synced: false });
       saveJSON(KEY_JURNAL, jurnals);
       document.getElementById('jurnalKelas').value = '';
       document.getElementById('jurnalMateri').value = '';
       tutupModal('modalJurnal');
       updateSyncUI();
-      showToast('Jurnal disimpan. Tekan Sinkronkan untuk kirim ke Sheets.');
+      showToast('Jurnal disimpan.');
     }
 
     function hitungHonorGuru(gid) {
@@ -841,188 +838,101 @@
     }
 
     function updateSyncUI() {
-      const q = logs.filter(l => !l.synced).length
-              + izins.filter(i => !i.synced).length
-              + jurnals.filter(j => !j.synced).length;
+      const q = logs.filter(l => !l.synced).length + izins.filter(i => !i.synced).length + jurnals.filter(j => !j.synced).length;
       const el = document.getElementById('syncStatusText');
       if (el) el.textContent = `Antrean offline: ${q} data`;
     }
 
-    async function kirimKeSheet(sheetName, row) {
-      if (!cfg.gasUrl) return false;
-      await fetch(cfg.gasUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ sheet: sheetName, row })
-      });
-      return true;
-    }
-
     async function sinkronisasiSekarang() {
-      if (state.simOffline) {
-        return showToast('Masih mode offline. Matikan simulasi offline dulu.', 'err');
-      }
-      if (!cfg.gasUrl) {
-        logs.forEach(l => l.synced = true);
-        izins.forEach(i => i.synced = true);
-        jurnals.forEach(j => j.synced = true);
+      if (state.simOffline) return showToast('Matikan simulasi offline dulu.', 'err');
+      const pending = logs.filter(l => !l.synced);
+      if (!cfg.gasUrl || !state.session.token) {
+        pending.forEach(l => l.synced = true);
         saveJSON(KEY_LOGS, logs);
-        saveJSON(KEY_IZIN, izins);
-        saveJSON(KEY_JURNAL, jurnals);
         updateSyncUI();
-        if (state.session.role === 'guru') renderGuru();
-        return showToast('URL GAS belum diisi: antrean hanya ditandai lokal.');
+        renderGuru();
+        return showToast('Antrean ditandai lokal.');
       }
-
-      const pendingLogs = logs.filter(l => !l.synced);
-      const pendingIzins = izins.filter(i => !i.synced);
-      const pendingJurnals = jurnals.filter(j => !j.synced);
-
-      if (!pendingLogs.length && !pendingIzins.length && !pendingJurnals.length) {
-        return showToast('Tidak ada antrean data baru.');
+      for (const l of pending) {
+        try {
+          const res = await fetch(cfg.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'absen', token: state.session.token,
+              id: l.id, tanggal: l.tanggal, waktu: l.waktu, guruId: l.guruId, nama: l.guruNama,
+              jenis: l.jenis, mode: l.modeLabel, metode: l.metode, jarak: l.jarak, selfieBase64: ''
+            })
+          });
+          const out = await res.json();
+          if (out.status === 'ok') { l.synced = true; if (out.selfieUrl) l.fotoUrl = out.selfieUrl; }
+        } catch (e) {}
       }
-
-      try {
-        for (const l of pendingLogs) {
-          await kirimKeSheet('Logs', [
-            l.id, l.tanggal, l.waktu, l.guruId, l.guruNama,
-            l.jenis, l.modeLabel, l.metode, l.jarak
-          ]);
-          l.synced = true;
-        }
-        for (const i of pendingIzins) {
-          await kirimKeSheet('Izin', [
-            i.id, i.tanggal, i.guruId, i.guruNama, i.jenis, i.alasan, i.status
-          ]);
-          i.synced = true;
-        }
-        for (const j of pendingJurnals) {
-          await kirimKeSheet('Jurnal', [
-            j.tanggal, j.guruId, j.guruNama, j.kelas, j.materi
-          ]);
-          j.synced = true;
-        }
-
-        saveJSON(KEY_LOGS, logs);
-        saveJSON(KEY_IZIN, izins);
-        saveJSON(KEY_JURNAL, jurnals);
-        updateSyncUI();
-        if (state.session.role === 'guru') renderGuru();
-        showToast('Antrean berhasil dikirim ke Google Sheets.');
-      } catch (err) {
-        showToast('Gagal sinkronisasi ke Sheets. Cek URL Web App.', 'err');
-      }
+      saveJSON(KEY_LOGS, logs);
+      updateSyncUI();
+      renderGuru();
+      showToast('Sinkronisasi selesai.');
     }
 
-    function tampilkanNotif() {
-      showToast(`Mode aktif: ${cfg.modeLabel} • Honor KBM: ${fmtRp(cfg.honorKbm)}`);
-    }
+    function tampilkanNotif() { showToast(`Mode aktif: ${cfg.modeLabel} • Honor KBM: ${fmtRp(cfg.honorKbm)}`); }
 
-    // ---------- SHARED MODE & PANITIA RENDERER ----------
     function renderModePanel(containerId) {
       const el = document.getElementById(containerId);
       const isEvent = cfg.modeJenis !== 'kbm';
       el.innerHTML = `
         <h2 class="text-sm font-bold text-gray-900">Mode Kegiatan Aktif</h2>
-        <div class="flex flex-col gap-2 text-xs">
-          <select id="${containerId}_sel" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]">
-            <option value="kbm" ${cfg.modeJenis==='kbm'?'selected':''}>KBM Harian</option>
-            <option value="event" ${cfg.modeJenis==='event' && cfg.modeLabel==='Panitia Ujian / ASAS'?'selected':''}>Panitia Ujian / ASAS</option>
-            <option value="custom" ${cfg.modeJenis==='event' && cfg.modeLabel!=='Panitia Ujian / ASAS'?'selected':''}>Event Kustom</option>
-          </select>
-          <input id="${containerId}_custom" type="text" value="${cfg.modeJenis!=='kbm'?cfg.modeLabel:''}" placeholder="Nama event kustom (mis: Rapat Wali)" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
-          <button type="button" onclick="terapkanMode('${containerId}')" class="w-full bg-[#2E6F5E] text-white font-semibold py-2 rounded-xl">Terapkan Mode Kegiatan</button>
-        </div>
-        ${isEvent ? `
-          <div class="pt-2 border-t border-gray-100 space-y-2">
-            <div class="text-xs font-bold text-gray-800">Panitia / Guru yang Boleh Absen</div>
-            <div class="flex gap-2">
-              <button type="button" onclick="pilihSemuaPanitia(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#E8F1EE] text-[#2E6F5E] font-semibold">Pilih Semua</button>
-              <button type="button" onclick="pilihSemuaPanitia(false)" class="text-[11px] px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 font-semibold">Kosongkan</button>
-            </div>
-            <div class="space-y-1.5 max-h-40 overflow-y-auto">
-              ${gurus.map(g => `
-                <label class="flex items-center gap-2 text-xs bg-[#F6F7F5] px-2.5 py-1.5 rounded-lg cursor-pointer">
-                  <input type="checkbox" value="${g.id}" class="chkPanitia" ${(cfg.panitiaIds||[]).includes(g.id)?'checked':''} />
-                  <span>${g.nama} (${g.id})</span>
-                </label>`).join('')}
-            </div>
-            <button type="button" onclick="simpanPanitia()" class="w-full bg-gray-800 text-white text-xs font-semibold py-2 rounded-xl">Simpan Daftar Panitia</button>
-          </div>` : ''}
+        <select id="${containerId}_sel" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-[#F6F7F5]">
+          <option value="kbm" ${cfg.modeJenis==='kbm'?'selected':''}>KBM Harian</option>
+          <option value="event" ${cfg.modeJenis==='event'?'selected':''}>Event / Panitia</option>
+        </select>
+        <input id="${containerId}_custom" type="text" value="${cfg.modeJenis!=='kbm'?cfg.modeLabel:''}" placeholder="Nama event kustom" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-[#F6F7F5]" />
+        <button type="button" onclick="terapkanMode('${containerId}')" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2 rounded-xl">Terapkan Mode Kegiatan</button>
+        ${isEvent ? `<div class="space-y-1.5 pt-2 border-t">${gurus.map(g => `<label class="flex items-center gap-2 text-xs bg-[#F6F7F5] px-2.5 py-1.5 rounded-lg"><input type="checkbox" value="${g.id}" class="chkPanitia" ${(cfg.panitiaIds||[]).includes(g.id)?'checked':''}/><span>${g.nama}</span></label>`).join('')}<button type="button" onclick="simpanPanitia()" class="w-full bg-gray-800 text-white text-xs font-semibold py-2 rounded-xl">Simpan Panitia</button></div>` : ''}
       `;
     }
 
     function terapkanMode(cid) {
       const sel = document.getElementById(cid + '_sel').value;
       const custom = document.getElementById(cid + '_custom').value.trim();
-      if (sel === 'kbm') { cfg.modeJenis = 'kbm'; cfg.modeLabel = 'KBM Harian'; }
-      else if (sel === 'event') { cfg.modeJenis = 'event'; cfg.modeLabel = custom || 'Panitia Ujian / ASAS'; }
-      else { cfg.modeJenis = 'event'; cfg.modeLabel = custom || 'Event Khusus'; }
+      cfg.modeJenis = sel === 'kbm' ? 'kbm' : 'event';
+      cfg.modeLabel = sel === 'kbm' ? 'KBM Harian' : (custom || 'Panitia Ujian / ASAS');
       saveJSON(KEY_CFG, cfg);
-      showToast('Mode diubah ke: ' + cfg.modeLabel);
       renderApp();
-    }
-
-    function pilihSemuaPanitia(checked) {
-      document.querySelectorAll('.chkPanitia').forEach(c => c.checked = checked);
+      showToast('Mode diubah ke ' + cfg.modeLabel);
     }
 
     function simpanPanitia() {
-      const ids = Array.from(document.querySelectorAll('.chkPanitia:checked')).map(c => c.value);
-      cfg.panitiaIds = ids;
+      cfg.panitiaIds = Array.from(document.querySelectorAll('.chkPanitia:checked')).map(c => c.value);
       saveJSON(KEY_CFG, cfg);
-      showToast(`${ids.length} guru disimpan sebagai panitia.`);
+      showToast('Daftar panitia disimpan.');
     }
 
-    // ---------- KAMAD ----------
     function renderKamad() {
       document.getElementById('inputHonorKbm').value = cfg.honorKbm;
       document.getElementById('inputHonorEvent').value = cfg.honorEvent;
       document.getElementById('adminModePanel').innerHTML = '';
       renderModePanel('kamadModePanel');
-
       document.getElementById('listIzinKamad').innerHTML = izins.length
-        ? izins.map((iz, i) => `
-          <div class="bg-[#F6F7F5] rounded-xl p-3 space-y-1.5">
-            <div class="flex justify-between font-bold text-gray-800"><span>${iz.guruNama}</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-white">${iz.status}</span></div>
-            <div class="text-gray-600">${iz.jenis} • ${iz.tanggal} — ${iz.alasan}</div>
-            ${iz.status === 'Menunggu' ? `<div class="flex gap-2 pt-1">
-              <button type="button" onclick="ubahStatusIzin(${i},'Disetujui')" class="flex-1 bg-[#2E6F5E] text-white py-1.5 rounded-lg font-semibold">Setujui</button>
-              <button type="button" onclick="ubahStatusIzin(${i},'Ditolak')" class="flex-1 bg-red-600 text-white py-1.5 rounded-lg font-semibold">Tolak</button>
-            </div>` : ''}
-          </div>`).join('')
+        ? izins.map((iz, i) => `<div class="bg-[#F6F7F5] rounded-xl p-3 space-y-1.5"><div class="flex justify-between font-bold"><span>${iz.guruNama}</span><span>${iz.status}</span></div><div>${iz.jenis} • ${iz.alasan}</div>${iz.status==='Menunggu'?`<div class="flex gap-2"><button onclick="ubahStatusIzin(${i},'Disetujui')" class="flex-1 bg-[#2E6F5E] text-white py-1 rounded-lg">Setujui</button><button onclick="ubahStatusIzin(${i},'Ditolak')" class="flex-1 bg-red-600 text-white py-1 rounded-lg">Tolak</button></div>`:''}</div>`).join('')
         : 'Belum ada pengajuan izin.';
-
       renderGuruList('listGuruKamad');
-
       let grandAll = 0;
       document.getElementById('ringkasanHonorKamad').innerHTML = gurus.map(g => {
-        const h = hitungHonorGuru(g.id);
-        grandAll += h.grand;
-        return `<div class="flex justify-between bg-[#F6F7F5] rounded-xl px-3 py-2">
-          <div><b class="text-gray-800">${g.nama}</b><div class="text-[10px] text-gray-500">KBM: ${h.hadirKbm} • Event: ${h.hadirEvt}</div></div>
-          <b class="text-[#2E6F5E]">${fmtRp(h.grand)}</b>
-        </div>`;
-      }).join('') + `<div class="flex justify-between pt-2 border-t font-bold text-sm"><span>Grand Total</span><span class="text-[#2E6F5E]">${fmtRp(grandAll)}</span></div>`;
+        const h = hitungHonorGuru(g.id); grandAll += h.grand;
+        return `<div class="flex justify-between bg-[#F6F7F5] rounded-xl px-3 py-2"><span>${g.nama}</span><b class="text-[#2E6F5E]">${fmtRp(h.grand)}</b></div>`;
+      }).join('') + `<div class="flex justify-between pt-2 border-t font-bold"><span>Grand Total</span><span>${fmtRp(grandAll)}</span></div>`;
     }
 
     function simpanTarifHonor() {
       cfg.honorKbm = Number(document.getElementById('inputHonorKbm').value) || 0;
       cfg.honorEvent = Number(document.getElementById('inputHonorEvent').value) || 0;
       saveJSON(KEY_CFG, cfg);
-      showToast('Tarif honor berhasil diperbarui.');
       renderKamad();
+      showToast('Tarif honor disimpan.');
     }
 
-    function ubahStatusIzin(idx, status) {
-      izins[idx].status = status;
-      saveJSON(KEY_IZIN, izins);
-      showToast('Status izin: ' + status);
-      renderKamad();
-    }
+    function ubahStatusIzin(i, status) { izins[i].status = status; saveJSON(KEY_IZIN, izins); renderKamad(); }
 
-    // ---------- ADMIN ----------
     function renderAdmin() {
       document.getElementById('kamadModePanel').innerHTML = '';
       renderModePanel('adminModePanel');
@@ -1033,14 +943,9 @@
       document.getElementById('cfgQr').value = cfg.qr;
       document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
       renderGuruList('listGuruAdmin');
-
       document.getElementById('listLogAdmin').innerHTML = logs.length
-        ? logs.slice().reverse().map(l => `
-          <div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex justify-between">
-            <div><b>${l.guruNama}</b> (${l.jenis})<div class="text-[10px] text-gray-500">${l.modeLabel} • ${l.metode} • ${l.jarak}m</div></div>
-            <div class="text-right text-[10px] text-gray-500">${l.waktu}<br/>${l.synced?'Synced':'Antrean'}</div>
-          </div>`).join('')
-        : 'Belum ada log teknis.';
+        ? logs.slice().reverse().map(l => `<div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex justify-between"><div><b>${l.guruNama}</b> (${l.jenis})<div class="text-[10px] text-gray-500">${l.modeLabel} • ${l.metode}</div></div><div class="text-right text-[10px]">${l.waktu}</div></div>`).join('')
+        : 'Belum ada log.';
     }
 
     function simpanConfigTeknis() {
@@ -1051,19 +956,15 @@
       cfg.qr = document.getElementById('cfgQr').value.trim() || cfg.qr;
       cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
       saveJSON(KEY_CFG, cfg);
-      showToast('Pengaturan teknis GPS & QR disimpan.');
+      showToast('Pengaturan teknis & URL GAS disimpan.');
     }
 
-    // ---------- CRUD GURU (TERHUBUNG KE SHEET "Users") ----------
     function renderGuruList(cid) {
       document.getElementById(cid).innerHTML = gurus.map((g, i) => `
         <div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold text-gray-800 truncate">${g.nama} <span class="text-[10px] ${g.aktif?'text-emerald-600':'text-red-500'}">(${g.aktif?'Aktif':'Nonaktif'})</span></div>
-            <div class="text-[10px] text-gray-500">${g.id} • ${g.jabatan}</div>
-          </div>
+          <div class="min-w-0"><div class="font-bold truncate">${g.nama}</div><div class="text-[10px] text-gray-500">${g.id} • ${g.jabatan}</div></div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" onclick="bukaModalGuru(${i})" class="px-2 py-1 rounded-lg bg-white border text-gray-700 font-semibold">Edit</button>
+            <button type="button" onclick="bukaModalGuru(${i})" class="px-2 py-1 rounded-lg bg-white border font-semibold">Edit</button>
             <button type="button" onclick="hapusGuru(${i})" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-semibold">Hapus</button>
           </div>
         </div>`).join('');
@@ -1073,14 +974,12 @@
       document.getElementById('formGuruIdx').value = idx;
       if (idx >= 0) {
         const g = gurus[idx];
-        document.getElementById('modalGuruTitle').textContent = 'Edit Akun Guru';
         document.getElementById('formGuruId').value = g.id;
         document.getElementById('formGuruNama').value = g.nama;
         document.getElementById('formGuruJabatan').value = g.jabatan;
         document.getElementById('formGuruPin').value = '';
         document.getElementById('formGuruAktif').value = String(g.aktif);
       } else {
-        document.getElementById('modalGuruTitle').textContent = 'Tambah Akun Guru';
         document.getElementById('formGuruId').value = 'G00' + (gurus.length + 1);
         document.getElementById('formGuruNama').value = '';
         document.getElementById('formGuruJabatan').value = '';
@@ -1090,133 +989,73 @@
       bukaModal('modalGuruForm');
     }
 
-    async function simpanGuru() {
+    function simpanGuru() {
       const idx = parseInt(document.getElementById('formGuruIdx').value, 10);
       const pinBaru = document.getElementById('formGuruPin').value.trim();
       const data = {
         id: document.getElementById('formGuruId').value.trim(),
-        role: 'guru',
         nama: document.getElementById('formGuruNama').value.trim(),
         jabatan: document.getElementById('formGuruJabatan').value.trim() || 'Guru',
         aktif: document.getElementById('formGuruAktif').value === 'true'
       };
       if (!data.id || !data.nama) return showToast('ID dan Nama wajib diisi.', 'err');
-
-      if (cfg.gasUrl && state.session && state.session.token) {
-        try {
-          const res = await fetch(cfg.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'upsertUser',
-              token: state.session.token,
-              user: Object.assign({}, data, { pin: pinBaru })
-            })
-          });
-          const out = await res.json();
-          if (out.status !== 'ok') return showToast(out.message || 'Gagal simpan ke Sheet Users.', 'err');
-        } catch (e) {
-          return showToast('Gagal menghubungi server Google Sheets.', 'err');
-        }
-      }
-
-      if (idx >= 0) {
-        gurus[idx] = Object.assign({}, gurus[idx], data, pinBaru ? { pin: pinBaru } : {});
-      } else {
-        gurus.push(Object.assign({}, data, { pin: pinBaru || '1234' }));
-      }
+      if (idx >= 0) gurus[idx] = Object.assign({}, gurus[idx], data, pinBaru ? { pin: pinBaru } : {});
+      else gurus.push(Object.assign({}, data, { pin: pinBaru || '1234' }));
       saveJSON(KEY_GURUS, gurus);
       tutupModal('modalGuruForm');
-      showToast('Data akun guru disimpan.');
       renderApp();
+      showToast('Akun guru disimpan.');
     }
 
     async function hapusGuru(idx) {
       if (gurus.length <= 1) return showToast('Minimal harus ada 1 akun guru.', 'err');
       const target = gurus[idx];
-      if (cfg.gasUrl && state.session && state.session.token) {
+      if (!target || !confirm(`Hapus akun guru ${target.nama} (${target.id})?`)) return;
+
+      if (cfg.gasUrl && state.session && state.session.token && !state.simOffline) {
         try {
           const res = await fetch(cfg.gasUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'deleteUser',
-              token: state.session.token,
-              id: target.id
-            })
+            body: JSON.stringify({ action: 'deleteUser', token: state.session.token, id: target.id })
           });
           const out = await res.json();
-          if (out.status !== 'ok') return showToast(out.message || 'Gagal hapus dari Sheet Users.', 'err');
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal hapus di Sheet Users.', 'err');
         } catch (e) {
           return showToast('Gagal menghubungi server Google Sheets.', 'err');
         }
       }
+
       gurus.splice(idx, 1);
       saveJSON(KEY_GURUS, gurus);
-      showToast('Akun guru dihapus.');
+      cfg.panitiaIds = (cfg.panitiaIds || []).filter(id => id !== target.id);
+      saveJSON(KEY_CFG, cfg);
       renderApp();
+      showToast(`Akun guru ${target.nama} dihapus.`);
     }
 
-    // ---------- CETAK A4 TERPISAH ----------
     function cetakLaporan(scope) {
-      const judul = scope === 'kbm'
-        ? 'LAPORAN REKAPITULASI KEHADIRAN & HONOR KBM'
-        : (scope === 'event' ? `LAPORAN KEHADIRAN & HONOR ${cfg.modeLabel.toUpperCase()}` : 'LAPORAN GABUNGAN KEHADIRAN & HONOR GURU');
-
+      const judul = scope === 'kbm' ? 'LAPORAN REKAPITULASI KEHADIRAN & HONOR KBM'
+        : scope === 'event' ? `LAPORAN KEHADIRAN & HONOR ${cfg.modeLabel.toUpperCase()}`
+        : 'LAPORAN GABUNGAN KEHADIRAN & HONOR GURU';
       let total = 0;
       const rows = gurus.map((g, i) => {
         const h = hitungHonorGuru(g.id);
-        let sub = 0, detail = '';
-        if (scope === 'kbm') { sub = h.totalKbm; detail = `<td>${h.hadirKbm}</td><td>${fmtRp(cfg.honorKbm)}</td>`; }
-        else if (scope === 'event') { sub = h.totalEvt; detail = `<td>${h.hadirEvt}</td><td>${fmtRp(cfg.honorEvent)}</td>`; }
-        else { sub = h.grand; detail = `<td>${h.hadirKbm}</td><td>${h.hadirEvt}</td>`; }
+        const sub = scope === 'kbm' ? h.totalKbm : scope === 'event' ? h.totalEvt : h.grand;
         total += sub;
-        return `<tr><td style="border:1px solid #333;padding:6px;text-align:center;">${i+1}</td><td style="border:1px solid #333;padding:6px;">${g.nama}</td><td style="border:1px solid #333;padding:6px;text-align:center;">${detail.replace(/<td>/g,'').replace(/<\/td>/g,' / ').slice(0,-3)}</td><td style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(sub)}</td></tr>`;
+        return `<tr><td style="border:1px solid #333;padding:6px;text-align:center;">${i+1}</td><td style="border:1px solid #333;padding:6px;">${g.nama}</td><td style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(sub)}</td></tr>`;
       }).join('');
-
       const area = document.getElementById('printArea');
-      area.innerHTML = `
-        <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px;">
-          <div style="font-size:12px;">KEMENTERIAN AGAMA KABUPATEN SUMENEP</div>
-          <div style="font-size:18px;font-weight:bold;">MIS TARBIYATUL ISLAMIYAH</div>
-          <div style="font-size:11px;">Pragaan Daya, Pragaan, Sumenep, Jawa Timur</div>
-        </div>
-        <div style="text-align:center;font-weight:bold;font-size:13px;margin-bottom:10px;">${judul}</div>
-        <table style="width:100%;border-collapse:collapse;font-size:11px;">
-          <thead>
-            <tr style="background:#f3f4f6;">
-              <th style="border:1px solid #333;padding:6px;">No</th>
-              <th style="border:1px solid #333;padding:6px;text-align:left;">Nama Guru</th>
-              <th style="border:1px solid #333;padding:6px;">${scope==='all'?'KBM / Event':'Jml / Tarif'}</th>
-              <th style="border:1px solid #333;padding:6px;text-align:right;">Total Honor</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-          <tfoot>
-            <tr>
-              <th colspan="3" style="border:1px solid #333;padding:6px;text-align:right;">GRAND TOTAL</th>
-              <th style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(total)}</th>
-            </tr>
-          </tfoot>
-        </table>
-        <div style="display:flex;justify-content:space-between;margin-top:36px;font-size:11px;">
-          <div style="text-align:center;">Admin / Operator,<br/><br/><br/><b><u>Ali Musthafa, S.Kom</u></b></div>
-          <div style="text-align:center;">Kepala Madrasah,<br/><br/><br/><b><u>K. Muhtaram, S.Th.I, M.Pd.I</u></b></div>
-        </div>
-      `;
+      area.innerHTML = `<h2 style="text-align:center;font-weight:bold;">${judul}</h2><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr><th style="border:1px solid #333;padding:6px;">No</th><th style="border:1px solid #333;padding:6px;">Nama</th><th style="border:1px solid #333;padding:6px;">Honor</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2" style="border:1px solid #333;padding:6px;text-align:right;">GRAND TOTAL</th><th style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(total)}</th></tr></tfoot></table>`;
       area.classList.add('active-print');
       window.print();
       setTimeout(() => area.classList.remove('active-print'), 500);
     }
 
-    // ---------- INIT ----------
     (function init() {
       populateLoginGurus();
       const saved = loadJSON(KEY_SESSION, null);
-      if (saved && saved.exp > Date.now()) {
-        state.session = saved;
-        renderApp();
-      }
+      if (saved && saved.exp > Date.now()) { state.session = saved; renderApp(); }
     })();
   </script>
 </body>
