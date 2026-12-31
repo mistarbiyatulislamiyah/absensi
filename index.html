@@ -40,7 +40,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v4.1.0 PWA</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v4.1.1 PWA</p>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
@@ -474,7 +474,6 @@
     let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
 
-    /* ================= HELPER API GAS ================= */
     async function gasGet(params) {
       const sep = cfg.gasUrl.includes('?') ? '&' : '?';
       const qs = new URLSearchParams(params).toString();
@@ -491,7 +490,6 @@
       return res.json();
     }
 
-    /* ================= PWA / INSTALL APP ================= */
     function initDynamicManifest() {
       try {
         const makeIcon = (size) => {
@@ -554,7 +552,7 @@
       el.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-sm ' +
         (type === 'err' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
     }
 
     function togglePinVisibility(id, btn) {
@@ -879,6 +877,7 @@
 
       let synced = false;
       let fotoUrl = selfieFotoData || '';
+      let uploadErr = '';
 
       if (cfg.gasUrl && state.session.token && !state.simOffline) {
         try {
@@ -899,12 +898,12 @@
           if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
           synced = true;
           if (out.uploadError) {
+            uploadErr = out.uploadError;
             fotoUrl = 'GAGAL_UPLOAD_FOTO';
-            showToast('Absensi masuk, tapi foto gagal: ' + out.uploadError, 'err');
           } else if (out.selfieUrl) {
             fotoUrl = out.selfieUrl;
           }
-             catch (err) {
+        } catch (err) {
           showToast('Gagal kirim ke server, disimpan ke antrean offline.', 'err');
         }
       }
@@ -918,7 +917,11 @@
       tutupModal('modalSelfie');
       renderGuru();
       updateSyncUI();
-      showToast(synced ? 'Absensi tercatat di Logs.' : 'Disimpan ke antrean offline.');
+      if (uploadErr) {
+        showToast('Absensi masuk, tapi foto gagal: ' + uploadErr, 'err');
+      } else {
+        showToast(synced ? 'Absensi tercatat di Logs.' : 'Disimpan ke antrean offline.');
+      }
     }
 
     function bukaModalQr() { bukaModal('modalQr'); }
