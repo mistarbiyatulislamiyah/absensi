@@ -898,8 +898,13 @@
           });
           if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
           synced = true;
-          if (out.selfieUrl) fotoUrl = out.selfieUrl;
-        } catch (err) {
+          if (out.uploadError) {
+            fotoUrl = 'GAGAL_UPLOAD_FOTO';
+            showToast('Absensi masuk, tapi foto gagal: ' + out.uploadError, 'err');
+          } else if (out.selfieUrl) {
+            fotoUrl = out.selfieUrl;
+          }
+             catch (err) {
           showToast('Gagal kirim ke server, disimpan ke antrean offline.', 'err');
         }
       }
