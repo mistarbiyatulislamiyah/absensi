@@ -2,241 +2,545 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#065f46" />
-  <title>Absensi, Jurnal & Nilai — MTs Tarbiyatul Islamiyah</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Absensi Guru - MTs Tarbiyatul Islamiyah</title>
+  <meta name="theme-color" content="#2E6F5E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Absensi MTs TI" />
+  <link id="dynamicManifest" rel="manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --sage: #2E6F5E;
+      --sage-dark: #235649;
+      --sage-light: #E8F1EE;
+      --bg: #F6F7F5;
+    }
+    body {
+      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .print-only { display: none !important; }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .no-print, #loginScreen, #appShell, .modal-backdrop { display: none !important; }
+      .print-only.active-print { display: block !important; }
+      @page { size: A4 portrait; margin: 12mm; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-  <!-- Header -->
-  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow no-print">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div>
-        <h1 class="font-bold text-base leading-tight">MTs Tarbiyatul Islamiyah</h1>
-        <p class="text-[11px] text-emerald-200">PWA Absensi, Jurnal &amp; Nilai (50/20/30)</p>
+<body class="min-h-screen flex justify-center">
+
+  <!-- ==================== LAYAR LOGIN AWAL ==================== -->
+  <div id="loginScreen" class="w-full max-w-md min-h-screen bg-[#F6F7F5] flex flex-col justify-center px-5 py-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MTs</div>
+        <h1 class="text-lg font-bold text-gray-900">MTs Tarbiyatul Islamiyah</h1>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi, Jurnal &amp; Nilai • v4.2.0 PWA</p>
       </div>
-      <div id="headerAuth" class="flex items-center gap-2 text-xs"></div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
+        <button type="button" onclick="setLoginRole('guru')" id="tabLoginGuru" class="py-2 rounded-lg text-xs font-semibold transition bg-[#2E6F5E] text-white">Guru</button>
+        <button type="button" onclick="setLoginRole('kamad')" id="tabLoginKamad" class="py-2 rounded-lg text-xs font-semibold transition text-gray-600">Kamad</button>
+        <button type="button" onclick="setLoginRole('admin')" id="tabLoginAdmin" class="py-2 rounded-lg text-xs font-semibold transition text-gray-600">Admin</button>
+      </div>
+
+      <div id="loginGuruSelectWrap" class="mb-4">
+        <label class="block text-xs font-medium text-gray-700 mb-1.5">Pilih Nama Guru</label>
+        <select id="loginGuruSelect" class="w-full rounded-xl border border-gray-200 bg-[#F6F7F5] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2E6F5E]/30"></select>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-medium text-gray-700 mb-1.5" id="loginPinLabel">PIN Guru</label>
+        <div class="relative">
+          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN"
+            class="w-full rounded-xl border border-gray-200 bg-[#F6F7F5] px-3.5 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-[#2E6F5E]/30" />
+          <button type="button" onclick="togglePinVisibility('loginPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#2E6F5E]">Lihat</button>
+        </div>
+        <p id="loginAuthBadge" class="text-[11px] text-gray-400 mt-1.5">Mode verifikasi: Google Sheets</p>
+      </div>
+
+      <p id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-4"></p>
+
+      <button type="button" id="btnLogin" onclick="prosesLogin()" class="w-full bg-[#2E6F5E] hover:bg-[#235649] text-white font-semibold py-3 rounded-xl text-sm transition shadow-sm">
+        Masuk ke Sistem
+      </button>
+
+      <button type="button" id="btnInstallLogin" onclick="installApp()" class="w-full mt-2.5 bg-[#E8F1EE] hover:bg-[#dce9e4] text-[#2E6F5E] font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center">
+        <span>Install App di Layar Utama</span>
+      </button>
+
+      <p class="text-[11px] text-center text-gray-400 mt-4">Sesi login otomatis aktif selama 12 jam di perangkat ini.</p>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-3xl mx-auto p-4 space-y-4">
-    <!-- Toast -->
-    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+  <!-- ==================== APLIKASI UTAMA ==================== -->
+  <div id="appShell" class="hidden w-full max-w-md min-h-screen bg-[#F6F7F5] relative flex flex-col">
 
-    <!-- Login Card -->
-    <section id="viewLogin" class="bg-white rounded-2xl shadow-sm border p-5 space-y-4">
-      <div>
-        <h2 class="font-bold text-lg text-slate-900">Masuk Sistem</h2>
-        <p class="text-xs text-slate-500">MTs Tarbiyatul Islamiyah — Pilih peran &amp; masukkan kredensial.</p>
+    <header class="sticky top-0 z-30 bg-[#2E6F5E] text-white px-4 py-3 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-white text-[#2E6F5E] flex items-center justify-center font-bold text-xs shrink-0">MTs</div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold leading-tight truncate">MTs Tarbiyatul Islamiyah</div>
+          <div id="headerRoleLabel" class="text-[11px] text-white/80 leading-tight">Mode Guru</div>
+        </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input id="loginId" type="text" placeholder="ID / Username" class="border rounded-xl px-3 py-2 text-sm" />
-        <input id="loginNama" type="text" placeholder="Nama (untuk Guru/Kamad)" class="border rounded-xl px-3 py-2 text-sm" />
-        <select id="loginRole" class="border rounded-xl px-3 py-2 text-sm">
-          <option value="guru">Guru</option>
-          <option value="kamad">Kamad</option>
-          <option value="admin">Admin</option>
-        </select>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="installApp()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold">Install</button>
+        <button type="button" onclick="tampilkanNotif()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold">Info</button>
+        <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">Keluar</button>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button onclick="loginApp()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">Masuk</button>
-        <button onclick="quickDemo('guru')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-medium">Demo Guru</button>
-        <button onclick="quickDemo('admin')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-medium">Demo Admin</button>
+    </header>
+
+    <div class="bg-white border-b border-gray-100 px-4 py-2 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="statusText" class="font-medium text-gray-700">Online</span>
       </div>
-    </section>
+      <label class="flex items-center gap-2 cursor-pointer select-none text-gray-600">
+        <span>Simulasi Offline</span>
+        <input id="toggleOffline" type="checkbox" onchange="toggleOfflineMode()" class="sr-only peer">
+        <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#2E6F5E] relative transition">
+          <span id="offlineKnob" class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full transition-transform"></span>
+        </div>
+      </label>
+    </div>
 
-    <!-- Main App -->
-    <section id="viewApp" class="hidden space-y-4">
-      <!-- Nav Tabs -->
-      <nav class="bg-white rounded-2xl p-1.5 shadow-sm border flex gap-1.5 no-print">
-        <button id="tabAbsen" onclick="switchTab('absen')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white">Absensi</button>
-        <button id="tabJurnal" onclick="switchTab('jurnal')" class="flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Jurnal &amp; Nilai</button>
-        <button id="tabAdmin" onclick="switchTab('admin')" class="hidden flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Admin</button>
-      </nav>
+    <main class="flex-1 px-4 pt-4 pb-24 space-y-4">
+      <div id="toastBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-sm"></div>
 
-      <!-- TAB: ABSENSI -->
-      <div id="panelAbsen" class="space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- ==================== VIEW: GURU ==================== -->
+      <div id="viewGuru" class="space-y-4">
+        <section id="secGuruBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="guruAvatar" class="w-12 h-12 rounded-full bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center font-bold text-base shrink-0">AM</div>
+              <div class="min-w-0">
+                <div id="guruNama" class="font-bold text-sm text-gray-900 truncate">Ali Musthafa, S.Kom</div>
+                <div id="guruInfo" class="text-xs text-gray-500 truncate">G001 • Guru TIK / Operator</div>
+              </div>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-[#E8F1EE] text-[#2E6F5E] text-xs font-semibold shrink-0">Ganti</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <span id="badgeModeAktif" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#E8F1EE] text-[#2E6F5E]">KBM Harian</span>
+            <span id="badgePanitiaStatus" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold"></span>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="font-bold text-sm text-slate-900">Absensi GPS &amp; Selfie</h2>
-              <p id="infoJamMasuk" class="text-xs text-slate-500">Batas jam masuk: belum diatur Admin</p>
+              <div class="text-xs font-bold text-gray-900">Lokasi &amp; Radius GPS</div>
+              <div id="gpsCoordText" class="text-[11px] text-gray-500">-7.0938, 113.6812</div>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="badgeRadius" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">GPS belum dicek</span>
-              <button onclick="cekGPS()" class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-xl font-medium">Perbarui GPS</button>
+            <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Mengecek...</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 bg-[#F6F7F5] rounded-xl p-3 text-xs mb-3">
+            <div><span class="text-gray-500 block">Jarak Anda:</span><b id="gpsJarakText" class="text-gray-900">-</b></div>
+            <div><span class="text-gray-500 block">Batas Radius:</span><b id="gpsRadiusText" class="text-gray-900">50 meter</b></div>
+          </div>
+          <div id="gpsSimControls" class="hidden grid-cols-3 gap-2">
+            <button type="button" onclick="setSimGps(18)" class="py-2 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold">Simulasi Dalam</button>
+            <button type="button" onclick="setSimGps(120)" class="py-2 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-semibold">Simulasi Luar</button>
+            <button type="button" onclick="cekGpsAsli()" class="py-2 rounded-xl bg-gray-100 text-gray-700 text-[11px] font-semibold">GPS Asli</button>
+          </div>
+          <button type="button" id="btnRefreshGps" onclick="cekGpsAsli(false)" class="w-full mt-2 py-2 rounded-xl bg-gray-100 text-gray-700 text-[11px] font-semibold">
+            Perbarui Lokasi GPS
+          </button>
+        </section>
+
+        <section class="grid grid-cols-2 gap-3">
+          <button type="button" id="btnAbsenMasuk" onclick="mulaiAbsen('masuk')" class="text-left bg-[#2E6F5E] text-white rounded-2xl p-4 shadow-sm active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <div class="text-sm font-bold">Absen Masuk</div>
+            <div id="subAbsenMasuk" class="text-[11px] text-white/80">GPS &amp; Foto Wajib (1x/hari)</div>
+          </button>
+          <button type="button" id="btnAbsenPulang" onclick="mulaiAbsen('pulang')" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <div class="text-sm font-bold">Absen Pulang</div>
+            <div id="subAbsenPulang" class="text-[11px] text-gray-500">Foto Wajib (1x/hari)</div>
+          </button>
+          <button type="button" onclick="bukaModalQr()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
+            <div class="text-sm font-bold">Scan QR Cadangan</div>
+            <div class="text-[11px] text-gray-500">Alternatif GPS</div>
+          </button>
+          <button type="button" onclick="bukaModalIzin()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
+            <div class="text-sm font-bold">Ajukan Izin / Dinas</div>
+            <div class="text-[11px] text-gray-500">Persetujuan Kamad</div>
+          </button>
+          <button type="button" onclick="bukaModalJurnal()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
+            <div class="text-sm font-bold">Jurnal &amp; Nilai</div>
+            <div class="text-[11px] text-gray-500">Harian • UTS • ASAS</div>
+          </button>
+          <button type="button" onclick="bukaModalHonorGuru()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
+            <div class="text-sm font-bold">Rekap &amp; Honor</div>
+            <div class="text-[11px] text-gray-500">Estimasi Otomatis</div>
+          </button>
+        </section>
+
+        <section class="bg-[#E8F1EE] border border-[#2E6F5E]/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#2E6F5E]">Sinkronisasi Google Sheets</div>
+            <div id="syncStatusText" class="text-[11px] text-[#2E6F5E]/80 truncate">Antrean offline: 0 data</div>
+          </div>
+          <button type="button" onclick="sinkronisasiSekarang()" class="shrink-0 whitespace-nowrap bg-[#2E6F5E] text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Sinkronkan</button>
+        </section>
+
+        <section id="secGuruRiwayat" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-gray-900">Riwayat Hari Ini</h2>
+            <span id="riwayatCount" class="text-[11px] text-gray-500">0 catatan</span>
+          </div>
+          <div id="listRiwayatGuru" class="space-y-2 text-xs text-gray-500">Belum ada catatan hari ini.</div>
+        </section>
+
+        <section id="secGuruJurnal" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-gray-900">Riwayat Jurnal Saya</h2>
+            <button type="button" onclick="cetakRekapNilai()" class="text-[11px] font-semibold text-[#2E6F5E] underline">Cetak Nilai (50/20/30)</button>
+          </div>
+          <div id="listJurnalGuru" class="space-y-2 text-xs text-gray-500">Belum ada jurnal tercatat.</div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW: KAMAD ==================== -->
+      <div id="viewKamad" class="hidden space-y-4">
+        <section id="secKamadBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="text-xs font-semibold text-[#2E6F5E] mb-1">Panel Kepala Madrasah</div>
+          <div class="text-base font-bold text-gray-900">K. Muhtaram, S.Th.I, M.Pd.I</div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <h2 class="text-sm font-bold text-gray-900">Kebijakan Tarif Honor (Otomatis)</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-gray-600 mb-1">Honor KBM / Hari (Rp.)</label>
+              <input id="inputHonorKbm" type="number" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-600 mb-1">Honor Event / Panitia (Rp.)</label>
+              <input id="inputHonorEvent" type="number" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
             </div>
           </div>
+          <button type="button" onclick="simpanTarifHonor()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Tarif Honor</button>
+        </section>
 
-          <div class="text-xs text-slate-600 flex flex-wrap gap-3">
-            <span id="txtKoordinat">Koordinat: -</span>
-            <span id="txtJarak">Jarak: -</span>
-          </div>
+        <section id="kamadModePanel" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3"></section>
 
-          <!-- Kamera Selfie -->
-          <div class="space-y-2">
-            <div class="flex flex-wrap gap-2">
-              <button onclick="bukaKamera()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Buka Kamera Selfie</button>
-              <button onclick="ambilFoto()" class="bg-blue-600 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Ambil Foto</button>
-              <input id="inpFotoFile" type="file" accept="image/*" capture="user" onchange="handleFileFoto(event)" class="text-xs" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <video id="videoCam" autoplay playsinline class="w-full rounded-xl bg-black aspect-video object-cover hidden"></video>
-              <img id="imgSelfie" alt="Preview Selfie" class="w-full rounded-xl bg-slate-100 aspect-video object-cover hidden border" />
-            </div>
-          </div>
-
-          <!-- QR Cadangan -->
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <input id="inpQrCadangan" type="text" placeholder="Kode QR cadangan (opsional jika GPS lemah)" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
-          </div>
-
-          <!-- Tombol Absen -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="kirimAbsen('masuk')" class="bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl text-sm font-semibold">Absen Masuk</button>
-            <button onclick="kirimAbsen('pulang')" class="bg-amber-600 hover:bg-amber-700 text-white py-2.5 rounded-xl text-sm font-semibold">Absen Pulang</button>
-          </div>
-        </div>
-
-        <!-- Riwayat Absensi -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
+        <section id="secKamadIzin" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-slate-900">Riwayat Absensi</h3>
-            <button onclick="sinkronServer()" class="text-xs text-emerald-700 font-semibold">Sinkron</button>
+            <h2 class="text-sm font-bold text-gray-900">Persetujuan Izin / Dinas</h2>
+            <button type="button" onclick="muatSemuaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
           </div>
-          <div id="listAbsensi" class="space-y-2 text-xs"></div>
-        </div>
-      </div>
+          <div id="listIzinKamad" class="space-y-2 text-xs text-gray-500">Belum ada pengajuan izin.</div>
+        </section>
 
-      <!-- TAB: JURNAL & NILAI -->
-      <div id="panelJurnal" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
+        <section id="secKamadGuru" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-slate-900">Jurnal Mengajar &amp; Nilai Siswa</h3>
-            <span class="text-[11px] text-slate-500">0–100 bulat • Boleh skip</span>
+            <h2 class="text-sm font-bold text-gray-900">Kelola Akun Guru</h2>
+            <button type="button" onclick="bukaModalGuru()" class="bg-[#2E6F5E] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">+ Tambah</button>
           </div>
+          <div id="listGuruKamad" class="space-y-2"></div>
+        </section>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="jrnKelas" type="text" placeholder="Kelas (mis. VII-A)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="jrnMateri" type="text" placeholder="Materi / Catatan Jurnal" class="border rounded-xl px-3 py-2 text-sm" />
+        <section id="secKamadLog" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900">Log &amp; Foto Selfie Guru</h2>
+            <button type="button" onclick="muatSemuaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
           </div>
+          <div id="listLogKamad" class="space-y-2 text-xs text-gray-600">Belum ada log.</div>
+        </section>
 
-          <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>Daftar Siswa (Maks. 35)</span>
-              <button onclick="muatSiswa()" class="text-emerald-700 underline">Muat Ulang</button>
+        <section id="secKamadLaporan" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <h2 class="text-sm font-bold text-gray-900">Rekap Honor Otomatis &amp; Cetak A4</h2>
+          <div id="ringkasanHonorKamad" class="space-y-2 text-xs"></div>
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button type="button" onclick="cetakLaporan('kbm')" class="bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Cetak KBM</button>
+            <button type="button" onclick="cetakLaporan('event')" class="bg-amber-600 text-white text-xs font-semibold py-2.5 rounded-xl">Cetak Event</button>
+            <button type="button" onclick="cetakLaporan('all')" class="bg-gray-800 text-white text-xs font-semibold py-2.5 rounded-xl">Cetak Semua</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW: ADMIN ==================== -->
+      <div id="viewAdmin" class="hidden space-y-4">
+        <section id="secAdminBeranda" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="text-xs font-semibold text-[#2E6F5E] mb-1">Panel Admin / Operator</div>
+          <div class="text-base font-bold text-gray-900">Ali Musthafa, S.Kom</div>
+        </section>
+
+        <section id="adminModePanel" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3"></section>
+
+        <section id="secAdminGps" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <h2 class="text-sm font-bold text-gray-900">Pengaturan Teknis GPS, QR &amp; GAS</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><label class="block text-gray-600 mb-1">Latitude Sekolah</label><input id="cfgLat" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
+            <div><label class="block text-gray-600 mb-1">Longitude Sekolah</label><input id="cfgLng" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
+            <div><label class="block text-gray-600 mb-1">Batas Radius (m)</label><input id="cfgRadius" type="number" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
+            <div><label class="block text-gray-600 mb-1">Batas Jam Masuk</label><input id="cfgJamMasuk" type="time" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
+          </div>
+          <div class="text-xs">
+            <label class="block text-gray-600 mb-1">Kode QR Cadangan Sekolah</label>
+            <input id="cfgQr" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
+          </div>
+          <div class="text-xs">
+            <label class="block text-gray-600 mb-1">URL Web App Google Apps Script</label>
+            <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
+          </div>
+          <label class="flex items-center justify-between bg-[#F6F7F5] rounded-xl px-3 py-2.5 text-xs cursor-pointer">
+            <span class="font-medium text-gray-700">Mode Developer: Tombol Simulasi GPS</span>
+            <input id="toggleDevGps" type="checkbox" onchange="setDevGpsSim(this.checked)" class="accent-[#2E6F5E] w-4 h-4" />
+          </label>
+          <button type="button" onclick="simpanConfigTeknis()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Pengaturan Teknis</button>
+        </section>
+
+        <section id="secAdminSiswa" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900">Master Siswa (NISN &amp; Nama)</h2>
+            <button type="button" onclick="muatSiswaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <input id="inpSiswaNisn" type="text" placeholder="NISN" class="rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
+            <input id="inpSiswaNama" type="text" placeholder="Nama Siswa" class="rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
+          </div>
+          <button type="button" onclick="simpanSiswaAdmin()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2 rounded-xl">Simpan / Perbarui Siswa</button>
+          <div id="listSiswaAdmin" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div>
+        </section>
+
+        <section id="secAdminGuru" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900">Kelola Akun Guru (Users)</h2>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="muatSemuaServer(true)" class="bg-gray-100 text-gray-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg">Refresh</button>
+              <button type="button" onclick="bukaModalGuru()" class="bg-[#2E6F5E] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">+ Tambah</button>
             </div>
-            <div id="listInputNilaiSiswa" class="max-h-64 overflow-y-auto divide-y bg-white rounded-lg border px-2"></div>
           </div>
+          <div id="listGuruAdmin" class="space-y-2"></div>
+        </section>
 
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="kirimJurnalNilai('harian')" class="bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-xs font-semibold">Simpan Harian</button>
-            <button onclick="kirimJurnalNilai('uts')" class="bg-blue-700 hover:bg-blue-800 text-white py-2 rounded-xl text-xs font-semibold">Simpan UTS</button>
-            <button onclick="kirimJurnalNilai('asas')" class="bg-indigo-700 hover:bg-indigo-800 text-white py-2 rounded-xl text-xs font-semibold">Simpan ASAS</button>
+        <section id="secAdminLog" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900">Log &amp; Foto Selfie Guru</h2>
+            <button type="button" onclick="muatSemuaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
           </div>
-
-          <button onclick="cetakRekapNilai()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-semibold">
-            Cetak Rekap Nilai Keseluruhan (50% Harian • 20% UTS • 30% ASAS)
-          </button>
-        </div>
-
-        <!-- Riwayat Jurnal Per Guru -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
-          <h3 class="font-bold text-sm text-slate-900">Riwayat Jurnal Saya</h3>
-          <div id="listJurnalSaya" class="space-y-2 text-xs"></div>
-        </div>
+          <div id="listLogAdmin" class="space-y-2 text-xs text-gray-600">Belum ada log.</div>
+        </section>
       </div>
 
-      <!-- TAB: ADMIN -->
-      <div id="panelAdmin" class="hidden space-y-4">
-        <!-- Konfigurasi GPS & Jam Masuk -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">Pengaturan Teknis GPS, Jam Masuk &amp; GAS</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="cfgLat" type="text" placeholder="Latitude Sekolah" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="cfgLng" type="text" placeholder="Longitude Sekolah" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="cfgRadius" type="number" placeholder="Batas Radius (meter)" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="cfgJamMasuk" type="time" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="cfgQr" type="text" placeholder="Kode QR Cadangan" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="cfgGasUrl" type="url" placeholder="URL Web App Google Apps Script" class="border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <button onclick="simpanConfigTeknis()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
-            Simpan Pengaturan Teknis
-          </button>
-        </div>
+      <footer class="text-center text-[11px] text-gray-400 pt-2 pb-4">
+        Dikembangkan oleh Ali Musthafa, S.Kom
+      </footer>
+    </main>
 
-        <!-- Master Siswa (NISN & Nama) -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">Master Siswa (NISN &amp; Nama)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="inpSiswaNisn" type="text" placeholder="NISN" class="border rounded-xl px-3 py-2 text-sm" />
-            <input id="inpSiswaNama" type="text" placeholder="Nama Siswa" class="border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <button onclick="simpanSiswaAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
-            Simpan / Perbarui Siswa
-          </button>
-          <div id="listSiswaAdmin" class="divide-y border rounded-xl px-3 text-xs max-h-60 overflow-y-auto"></div>
+    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-1.5 z-30 flex items-center justify-around"></nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modalSelfie" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 class="font-bold text-sm text-gray-900" id="selfieTitle">Konfirmasi Absen</h3>
+      <div id="selfieBox" class="bg-[#F6F7F5] rounded-xl h-44 flex flex-col items-center justify-center text-gray-500 text-xs border border-dashed border-gray-300 overflow-hidden relative">
+        <video id="selfieVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <img id="selfiePreview" class="hidden w-full h-full object-cover" alt="Foto selfie" />
+        <canvas id="selfieCanvas" class="hidden"></canvas>
+        <div id="selfieFallback" class="flex flex-col items-center px-3 text-center">
+          <span id="selfieStatus" class="font-medium text-gray-700">Menyiapkan kamera depan...</span>
+          <span class="text-[10px] text-gray-400 mt-1">Wajib ambil foto sebelum Kirim Absen</span>
         </div>
       </div>
-    </section>
-  </main>
+      <div class="flex gap-2">
+        <button type="button" onclick="ambilFotoSelfie()" class="flex-1 py-2 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-xs font-semibold">Ambil Foto</button>
+        <button type="button" onclick="ulangFotoSelfie()" class="px-3 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Ulang</button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="tutupModal('modalSelfie')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Batal</button>
+        <button type="button" id="btnKirimAbsen" disabled onclick="konfirmasiAbsen()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Kirim Absen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalQr" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 class="font-bold text-sm text-gray-900">Scan QR Cadangan</h3>
+      <input id="inputQrKode" type="text" placeholder="Contoh: MTSTI-PRAGAAN-2026" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm bg-[#F6F7F5]" />
+      <div class="flex gap-2">
+        <button type="button" onclick="tutupModal('modalQr')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Tutup</button>
+        <button type="button" onclick="verifikasiQr()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Verifikasi QR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalIzin" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 class="font-bold text-sm text-gray-900">Ajukan Izin / Dinas Luar</h3>
+      <select id="izinJenis" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm bg-[#F6F7F5]">
+        <option value="Sakit">Sakit</option>
+        <option value="Izin">Izin Pribadi</option>
+        <option value="Dinas Luar">Dinas Luar</option>
+      </select>
+      <textarea id="izinAlasan" rows="3" placeholder="Tuliskan keterangan singkat..." class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]"></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="tutupModal('modalIzin')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Batal</button>
+        <button type="button" onclick="kirimIzin()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Ajukan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalJurnal" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-bold text-sm text-gray-900">Jurnal &amp; Nilai Siswa (0–100 Bulat)</h3>
+      <input id="jurnalKelas" type="text" placeholder="Kelas / Mapel (mis: VII-A - Matematika)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <textarea id="jurnalMateri" rows="2" placeholder="Materi atau catatan pembelajaran..." class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]"></textarea>
+      <div class="bg-[#F6F7F5] rounded-xl p-2.5 border border-gray-200 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-semibold text-gray-700">
+          <span>Daftar Siswa (Maks. 35 • Boleh Skip)</span>
+          <button type="button" onclick="muatSiswaServer(false)" class="text-[#2E6F5E] underline">Muat</button>
+        </div>
+        <div id="listNilaiSiswaModal" class="max-h-48 overflow-y-auto divide-y divide-gray-200 bg-white rounded-lg px-2"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="simpanJurnal('harian')" class="py-2 rounded-xl bg-[#2E6F5E] text-white text-[11px] font-semibold">Simpan Harian</button>
+        <button type="button" onclick="simpanJurnal('uts')" class="py-2 rounded-xl bg-amber-600 text-white text-[11px] font-semibold">Simpan UTS</button>
+        <button type="button" onclick="simpanJurnal('asas')" class="py-2 rounded-xl bg-gray-800 text-white text-[11px] font-semibold">Simpan ASAS</button>
+      </div>
+      <button type="button" onclick="cetakRekapNilai()" class="w-full py-2 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-xs font-semibold">Cetak Rekap Nilai (50/20/30)</button>
+      <button type="button" onclick="tutupModal('modalJurnal')" class="w-full py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Tutup</button>
+    </div>
+  </div>
+
+  <div id="modalHonor" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 class="font-bold text-sm text-gray-900">Estimasi Rekap &amp; Honor Saya</h3>
+      <div id="isiModalHonor" class="text-xs space-y-2 bg-[#F6F7F5] p-3.5 rounded-xl"></div>
+      <button type="button" onclick="tutupModal('modalHonor')" class="w-full py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Tutup</button>
+    </div>
+  </div>
+
+  <div id="modalGuruForm" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 id="modalGuruTitle" class="font-bold text-sm text-gray-900">Tambah Akun Guru</h3>
+      <input id="formGuruIdx" type="hidden" />
+      <input id="formGuruId" type="text" placeholder="ID Guru (mis: G005)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <input id="formGuruNama" type="text" placeholder="Nama Lengkap" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <input id="formGuruJabatan" type="text" placeholder="Jabatan / Mapel" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <input id="formGuruPin" type="text" inputmode="numeric" maxlength="10" placeholder="PIN baru (kosongkan jika tidak ubah)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
+      <select id="formGuruAktif" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]">
+        <option value="true">Aktif</option>
+        <option value="false">Nonaktif</option>
+      </select>
+      <div class="flex gap-2">
+        <button type="button" onclick="tutupModal('modalGuruForm')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Batal</button>
+        <button type="button" onclick="simpanGuru()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalPreviewFoto" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-gray-900">Foto Selfie Absensi</h3>
+        <button type="button" onclick="tutupModal('modalPreviewFoto')" class="text-xs font-semibold text-gray-500">Tutup</button>
+      </div>
+      <div class="bg-[#F6F7F5] rounded-xl overflow-hidden flex items-center justify-center min-h-[180px]">
+        <img id="imgPreviewFoto" src="" alt="Selfie" class="w-full max-h-[60vh] object-contain" />
+      </div>
+      <div class="flex gap-2">
+        <a id="linkDriveFoto" href="#" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-xs font-semibold">Buka di Drive</a>
+        <button type="button" onclick="tutupModal('modalPreviewFoto')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea" class="print-only p-4 text-black"></div>
 
   <script>
-    const KEY_CFG = 'mts_ti_cfg_v1';
-    const KEY_SESSION = 'mts_ti_session_v1';
-    const KEY_LOGS = 'mts_ti_logs_v1';
-    const KEY_JURNAL = 'mts_ti_jurnal_v1';
-    const KEY_SISWA = 'mts_ti_siswa_v1';
+    const GAS_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbzsG6YlkPDGr5DexYK1SRntQ7sutveYdMktub_UzG2XXg8MacYRoQuxMzICNJa03ztI/exec";
 
-    const defaultCfg = {
-      lat: -7.0938,
-      lng: 113.6812,
-      radius: 75,
-      jamMasuk: '', // Dikendalikan penuh oleh Admin (tidak ada batas mati)
-      qr: 'MTSTI-HADIR',
-      gasUrl: ''
+    const KEY_SESSION = 'misti_v410_session';
+    const KEY_GURUS   = 'misti_v410_gurus';
+    const KEY_CFG     = 'misti_v410_cfg';
+    const KEY_LOGS    = 'misti_v410_logs';
+    const KEY_IZIN    = 'misti_v410_izin';
+    const KEY_JURNAL  = 'misti_v410_jurnal';
+    const KEY_DEV_GPS = 'misti_v410_dev_gps';
+    const KEY_SISWA   = 'misti_v410_siswa';
+
+    const DEFAULT_GURUS = [
+      { id: 'G001', nama: 'Ali Musthafa, S.Kom', jabatan: 'Guru TIK / Operator', pin: '1234', aktif: true },
+      { id: 'G002', nama: 'Ali Musthafa, S.Kom', jabatan: 'Bahasa Indonesia', pin: '12345', aktif: true }
+    ];
+
+    const DEFAULT_CFG = {
+      lat: -7.0938, lng: 113.6812, radius: 50, jamMasuk: '', qr: 'MTSTI-PRAGAAN-2026',
+      honorKbm: 25000, honorEvent: 50000,
+      modeJenis: 'kbm', modeLabel: 'KBM Harian', panitiaIds: ['G001', 'G002'],
+      gasUrl: GAS_URL_DEFAULT
     };
 
-    let cfg = Object.assign({}, defaultCfg, loadJSON(KEY_CFG, {}));
-    let session = loadJSON(KEY_SESSION, null);
-    let logs = loadJSON(KEY_LOGS, []);
+    let devGpsSim = localStorage.getItem(KEY_DEV_GPS) === '1';
+    let gpsRealSynced = false;
+
+    let state = {
+      loginRole: 'guru',
+      session: null,
+      simOffline: false,
+      gpsJarak: null,
+      pendingAbsenJenis: 'masuk',
+      activeTab: 'beranda'
+    };
+
+    let selfieStream = null;
+    let selfieFotoData = '';
+    let deferredInstallPrompt = null;
+
+    const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const fmtRp = (n) => 'Rp. ' + Number(n || 0).toLocaleString('id-ID');
+
+    let gurus   = loadJSON(KEY_GURUS, DEFAULT_GURUS);
+    let cfg     = Object.assign({}, DEFAULT_CFG, loadJSON(KEY_CFG, {}));
+    if (!cfg.gasUrl && GAS_URL_DEFAULT) cfg.gasUrl = GAS_URL_DEFAULT;
+    let logs    = loadJSON(KEY_LOGS, []);
+    let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
     let siswaList = loadJSON(KEY_SISWA, []);
-    let gpsCoords = null;
-    let selfieDataUrl = '';
-    let camStream = null;
 
-    function loadJSON(k, fb) {
-      try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; }
-    }
-    function saveJSON(k, v) {
-      localStorage.setItem(k, JSON.stringify(v));
-    }
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    function applyDevGpsVisibility() {
+      const box = document.getElementById('gpsSimControls');
+      if (box) {
+        box.classList.toggle('hidden', !devGpsSim);
+        box.classList.toggle('grid', devGpsSim);
+      }
+      const chk = document.getElementById('toggleDevGps');
+      if (chk) chk.checked = devGpsSim;
     }
 
-    function todayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function setDevGpsSim(enabled) {
+      devGpsSim = Boolean(enabled);
+      localStorage.setItem(KEY_DEV_GPS, devGpsSim ? '1' : '0');
+      applyDevGpsVisibility();
+      if (!devGpsSim) {
+        gpsRealSynced = false;
+        state.gpsJarak = null;
+        updateGpsUI();
+        if (state.session?.role === 'guru') cekGpsAsli(true);
+        showToast('Mode Developer mati: kembali ke GPS asli.');
+      } else {
+        showToast('Mode Developer aktif: tombol simulasi GPS ditampilkan.');
+      }
     }
-    function nowTimeStr() {
-      const d = new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+    function getTodayStr() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
     }
 
     function hitungKetepatanLocal(jenis, waktuStr) {
-      if (jenis !== 'masuk' || !cfg.jamMasuk) return '';
+      if (String(jenis || '').toLowerCase() !== 'masuk' || !cfg.jamMasuk) return '';
       const mW = String(waktuStr || '').match(/(\d{1,2})[.:](\d{2})/);
       const mB = String(cfg.jamMasuk || '').match(/(\d{1,2})[.:](\d{2})/);
       if (!mW || !mB) return '';
@@ -245,335 +549,1036 @@
       return menitW > menitB ? 'Terlambat' : 'Tepat Waktu';
     }
 
-    function haversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = x => x * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    function sudahAbsenHariIni(guruId, jenis, tanggal = getTodayStr()) {
+      const targetJenis = String(jenis || '').toLowerCase();
+      return logs.some(l =>
+        String(l.guruId || '') === String(guruId || '') &&
+        String(l.tanggal || '') === tanggal &&
+        String(l.jenis || '').toLowerCase() === targetJenis
+      );
     }
 
-    function loginApp() {
-      const id = (document.getElementById('loginId').value || '').trim() || 'GURU-01';
-      const nama = (document.getElementById('loginNama').value || '').trim() || 'Guru MTs';
-      const role = document.getElementById('loginRole').value;
-      session = { id, nama, role };
-      saveJSON(KEY_SESSION, session);
-      bootApp();
+    function syncKirimAbsenButton() {
+      const btn = document.getElementById('btnKirimAbsen');
+      if (btn) btn.disabled = !selfieFotoData;
     }
 
-    function quickDemo(role) {
-      session = role === 'admin'
-        ? { id: 'ADMIN-01', nama: 'Admin MTs', role: 'admin' }
-        : { id: 'GURU-01', nama: 'Ustadz Ahmad', role: 'guru' };
-      saveJSON(KEY_SESSION, session);
-      bootApp();
+    function updateAbsenButtonsState() {
+      const s = state.session;
+      if (!s || s.role !== 'guru') return;
+      const today = getTodayStr();
+      const doneMasuk = sudahAbsenHariIni(s.id, 'masuk', today);
+      const donePulang = sudahAbsenHariIni(s.id, 'pulang', today);
+
+      const btnMasuk = document.getElementById('btnAbsenMasuk');
+      const subMasuk = document.getElementById('subAbsenMasuk');
+      if (btnMasuk && subMasuk) {
+        btnMasuk.disabled = doneMasuk;
+        subMasuk.textContent = doneMasuk ? 'Sudah absen masuk hari ini' : 'GPS & Foto Wajib (1x/hari)';
+      }
+
+      const btnPulang = document.getElementById('btnAbsenPulang');
+      const subPulang = document.getElementById('subAbsenPulang');
+      if (btnPulang && subPulang) {
+        btnPulang.disabled = donePulang;
+        subPulang.textContent = donePulang ? 'Sudah absen pulang hari ini' : 'Foto Wajib (1x/hari)';
+      }
     }
 
-    function logoutApp() {
-      stopCam();
-      session = null;
-      localStorage.removeItem(KEY_SESSION);
-      document.getElementById('viewApp').classList.add('hidden');
-      document.getElementById('viewLogin').classList.remove('hidden');
-      document.getElementById('headerAuth').innerHTML = '';
+    async function gasGet(params) {
+      const sep = cfg.gasUrl.includes('?') ? '&' : '?';
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(`${cfg.gasUrl}${sep}${qs}`);
+      return res.json();
     }
 
-    function bootApp() {
-      if (!session) return;
-      document.getElementById('viewLogin').classList.add('hidden');
-      document.getElementById('viewApp').classList.remove('hidden');
-      document.getElementById('headerAuth').innerHTML = `
-        <span class="hidden sm:inline">${session.nama} (${session.role})</span>
-        <button onclick="logoutApp()" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-1 rounded-lg">Keluar</button>
-      `;
-      document.getElementById('tabAdmin').classList.toggle('hidden', session.role !== 'admin');
-      fillAdminInputs();
-      updateJamMasukInfo();
-      renderAbsensi();
-      renderInputNilaiSiswa();
-      renderJurnalSaya();
-      renderSiswaAdmin();
-      sinkronServer();
-    }
-
-    function switchTab(tab) {
-      ['absen', 'jurnal', 'admin'].forEach(t => {
-        document.getElementById('panel' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tab' + t[0].toUpperCase() + t.slice(1));
-        const active = t === tab;
-        btn.className = `flex-1 py-2 rounded-xl text-xs font-semibold ${active ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+    async function gasPost(body) {
+      const res = await fetch(cfg.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
       });
+      return res.json();
     }
 
-    function updateJamMasukInfo() {
-      const el = document.getElementById('infoJamMasuk');
-      el.textContent = cfg.jamMasuk
-        ? `Batas jam masuk: ${cfg.jamMasuk} (lewat jam tetap bisa absen, berlabel Terlambat)`
-        : 'Batas jam masuk: belum diatur Admin';
-    }
-
-    function cekGPS() {
-      if (!navigator.geolocation) return showToast('Browser tidak mendukung GPS.');
-      navigator.geolocation.getCurrentPosition(pos => {
-        gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const jarak = haversineMeters(gpsCoords.lat, gpsCoords.lng, Number(cfg.lat), Number(cfg.lng));
-        const ok = jarak <= Number(cfg.radius || 75);
-        document.getElementById('txtKoordinat').textContent = `Koordinat: ${gpsCoords.lat.toFixed(5)}, ${gpsCoords.lng.toFixed(5)}`;
-        document.getElementById('txtJarak').textContent = `Jarak: ${jarak} m (batas ${cfg.radius} m)`;
-        const badge = document.getElementById('badgeRadius');
-        badge.textContent = ok ? 'Dalam Radius' : 'Luar Radius';
-        badge.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-      }, () => showToast('Gagal membaca GPS. Izinkan lokasi atau gunakan QR cadangan.'));
-    }
-
-    async function bukaKamera() {
-      stopCam();
+    function initDynamicManifest() {
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        const v = document.getElementById('videoCam');
-        v.srcObject = camStream;
-        v.classList.remove('hidden');
-      } catch {
-        showToast('Kamera gagal dibuka. Gunakan upload foto selfie.');
-      }
-    }
-    function stopCam() {
-      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-    }
-    function ambilFoto() {
-      const v = document.getElementById('videoCam');
-      if (!v.srcObject) return showToast('Buka kamera dulu.');
-      const c = document.createElement('canvas');
-      c.width = v.videoWidth || 480;
-      c.height = v.videoHeight || 360;
-      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      selfieDataUrl = c.toDataURL('image/jpeg', 0.7);
-      const img = document.getElementById('imgSelfie');
-      img.src = selfieDataUrl;
-      img.classList.remove('hidden');
-    }
-    function handleFileFoto(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        selfieDataUrl = r.result;
-        const img = document.getElementById('imgSelfie');
-        img.src = selfieDataUrl;
-        img.classList.remove('hidden');
-      };
-      r.readAsDataURL(f);
+        const makeIcon = (size) => {
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#2E6F5E';
+          ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `bold ${Math.round(size * 0.32)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('MTs', size / 2, size / 2 + size * 0.03);
+          return c.toDataURL('image/png');
+        };
+        const manifest = {
+          name: 'Absensi MTs Tarbiyatul Islamiyah',
+          short_name: 'Absensi MTs TI',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#F6F7F5',
+          theme_color: '#2E6F5E',
+          icons: [
+            { src: makeIcon(192), sizes: '192x192', type: 'image/png' },
+            { src: makeIcon(512), sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.getElementById('dynamicManifest');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
     }
 
-    async function kirimAbsen(jenis) {
-      const tgl = todayStr();
-      const sudah = logs.some(l => l.guruId === session.id && l.tanggal === tgl && l.jenis === jenis);
-      if (sudah) return showToast(`Sudah absen ${jenis} hari ini (batas 1x/hari).`);
-      if (!selfieDataUrl) return showToast('Foto selfie wajib diambil sebelum absen.');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
 
-      const qrInp = (document.getElementById('inpQrCadangan').value || '').trim();
-      let metode = 'GPS';
-      let jarak = '-';
-      if (gpsCoords) {
-        jarak = haversineMeters(gpsCoords.lat, gpsCoords.lng, Number(cfg.lat), Number(cfg.lng));
-        if (jarak > Number(cfg.radius || 75)) {
-          if (qrInp && qrInp === cfg.qr) metode = 'QR Cadangan';
-          else return showToast('Di luar radius sekolah. Isi QR cadangan yang valid.');
-        }
-      } else if (qrInp && qrInp === cfg.qr) {
-        metode = 'QR Cadangan';
-      } else {
-        return showToast('Perbarui GPS atau isi QR cadangan.');
-      }
-
-      const waktu = nowTimeStr();
-      let ketepatan = hitungKetepatanLocal(jenis, waktu);
-      const item = {
-        id: 'LOG-' + Date.now(),
-        tanggal: tgl,
-        waktu,
-        guruId: session.id,
-        guruNama: session.nama,
-        jenis,
-        metode,
-        jarak,
-        ketepatan,
-        synced: false
-      };
-
-      if (cfg.gasUrl) {
-        try {
-          const res = await fetch(cfg.gasUrl, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'absen', ...item, fotoUrl: '' })
-          }).then(r => r.json());
-          if (res.status === 'ok') {
-            item.synced = true;
-            if (res.ketepatan) item.ketepatan = res.ketepatan;
-          }
-        } catch {}
-      }
-
-      logs.unshift(item);
-      saveJSON(KEY_LOGS, logs);
-      renderAbsensi();
-      showToast(`Absen ${jenis} tercatat${item.ketepatan ? ' (' + item.ketepatan + ')' : ''}.`);
-    }
-
-    function renderAbsensi() {
-      const box = document.getElementById('listAbsensi');
-      const list = (session.role === 'admin' || session.role === 'kamad')
-        ? logs
-        : logs.filter(l => l.guruId === session.id);
-      if (!list.length) {
-        box.innerHTML = '<p class="text-slate-400">Belum ada riwayat absensi.</p>';
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') showToast('Aplikasi sedang dipasang...');
         return;
       }
-      box.innerHTML = list.slice(0, 30).map(l => {
-        const badge = l.ketepatan
-          ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${l.ketepatan === 'Terlambat' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${l.ketepatan}</span>`
-          : '';
-        return `
-          <div class="flex items-center justify-between border rounded-xl p-2.5 bg-slate-50">
-            <div>
-              <div class="font-semibold text-slate-800">${l.guruNama} • ${l.jenis.toUpperCase()} ${badge}</div>
-              <div class="text-slate-500">${l.tanggal} ${l.waktu} • ${l.metode} (${l.jarak} m)</div>
-            </div>
-            <span class="text-[10px] ${l.synced ? 'text-emerald-700' : 'text-slate-400'}">${l.synced ? 'Sync' : 'Lokal'}</span>
-          </div>
-        `;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) {
+        alert('Untuk memasang di iPhone/iPad:\n1. Ketuk ikon Share (Bagikan) di Safari\n2. Pilih "Add to Home Screen" (Tambahkan ke Layar Utama)');
+      } else {
+        alert('Untuk memasang di Android/Chrome:\n1. Ketuk menu titik tiga (⋮) di pojok kanan atas browser\n2. Pilih "Install app" atau "Tambahkan ke layar utama"');
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-sm ' +
+        (type === 'err' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function togglePinVisibility(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Tutup'; }
+      else { inp.type = 'password'; btn.textContent = 'Lihat'; }
+    }
+
+    function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function tutupModal(id) {
+      if (id === 'modalSelfie') {
+        hentikanKameraSelfie();
+        selfieFotoData = '';
+        syncKirimAbsenButton();
+      }
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function extractDriveFileId(url) {
+      if (!url) return '';
+      const s = String(url);
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function toDrivePreviewUrl(url, size = 800) {
+      if (!url) return '';
+      const s = String(url);
+      if (s.startsWith('data:image/')) return s;
+      const id = extractDriveFileId(s);
+      return id ? `https://lh3.googleusercontent.com/d/${id}=s${size}` : s;
+    }
+
+    async function loadFotoViaGas(fileId, imgEl) {
+      if (!cfg.gasUrl || !fileId) return false;
+      try {
+        const res = await gasGet({ action: 'getFotoBase64', id: fileId });
+        if (res && res.status === 'ok' && res.dataUrl) {
+          imgEl.src = res.dataUrl;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function handleThumbError(imgEl, rawUrl) {
+      const id = extractDriveFileId(rawUrl);
+      if (!id) { imgEl.classList.add('hidden'); return; }
+      const step = Number(imgEl.dataset.retry || 0);
+      if (step === 0) {
+        imgEl.dataset.retry = '1';
+        imgEl.src = `https://drive.google.com/thumbnail?id=${id}&sz=w300`;
+      } else if (step === 1) {
+        imgEl.dataset.retry = '2';
+        loadFotoViaGas(id, imgEl).then(ok => {
+          if (!ok) imgEl.classList.add('hidden');
+        });
+      } else {
+        imgEl.classList.add('hidden');
+      }
+    }
+
+    function bukaPreviewFoto(url) {
+      if (!url || url === 'GAGAL_UPLOAD_FOTO') return showToast('Foto tidak tersedia.', 'err');
+      const img = document.getElementById('imgPreviewFoto');
+      const link = document.getElementById('linkDriveFoto');
+      const rawUrl = String(url);
+      const fileId = extractDriveFileId(rawUrl);
+
+      delete img.dataset.retry;
+      img.classList.remove('hidden');
+      img.onerror = function () {
+        const step = Number(img.dataset.retry || 0);
+        if (fileId && step === 0) {
+          img.dataset.retry = '1';
+          img.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+        } else if (fileId && step === 1) {
+          img.dataset.retry = '2';
+          loadFotoViaGas(fileId, img).then(ok => {
+            if (!ok) showToast('Preview gagal dimuat, klik "Buka di Drive".', 'err');
+          });
+        } else {
+          img.onerror = null;
+          showToast('Preview gagal dimuat, klik "Buka di Drive".', 'err');
+        }
+      };
+
+      img.src = toDrivePreviewUrl(rawUrl, 1000);
+      if (rawUrl.startsWith('data:image/')) {
+        link.classList.add('hidden');
+      } else {
+        link.classList.remove('hidden');
+        link.href = rawUrl;
+      }
+      bukaModal('modalPreviewFoto');
+    }
+
+    async function populateLoginGurus() {
+      const sel = document.getElementById('loginGuruSelect');
+      const badge = document.getElementById('loginAuthBadge');
+      if (cfg.gasUrl) {
+        badge.textContent = 'Autentikasi aktif: Server Google Sheets';
+        try {
+          const data = await gasGet({ action: 'loginList' });
+          if (data && data.status === 'ok' && Array.isArray(data.gurus) && data.gurus.length) {
+            gurus = data.gurus.map(g => ({ id: g.id, nama: g.nama, jabatan: g.jabatan || 'Guru', aktif: true }));
+            saveJSON(KEY_GURUS, gurus);
+          } else {
+            badge.textContent = 'Sheet Users kosong / belum punya role guru';
+          }
+        } catch (e) {
+          badge.textContent = 'Offline: memakai daftar guru tersimpan';
+        }
+      } else {
+        badge.textContent = 'Mode demo lokal (isi URL GAS di Admin untuk login Sheets)';
+      }
+      sel.innerHTML = gurus.filter(g => g.aktif !== false).map(g => `<option value="${g.id}">${g.nama} (${g.id})</option>`).join('');
+    }
+
+    function setLoginRole(role) {
+      state.loginRole = role;
+      ['guru', 'kamad', 'admin'].forEach(r => {
+        const b = document.getElementById('tabLogin' + r.charAt(0).toUpperCase() + r.slice(1));
+        b.className = r === role ? 'py-2 rounded-lg text-xs font-semibold transition bg-[#2E6F5E] text-white' : 'py-2 rounded-lg text-xs font-semibold transition text-gray-600';
+      });
+      document.getElementById('loginGuruSelectWrap').classList.toggle('hidden', role !== 'guru');
+      document.getElementById('loginPinLabel').textContent = role === 'guru' ? 'PIN Guru' : (role === 'kamad' ? 'PIN Kepala Madrasah' : 'PIN Admin / Operator');
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    async function prosesLogin() {
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const gid = document.getElementById('loginGuruSelect').value;
+      const err = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+      err.classList.add('hidden');
+      if (!pin) { err.textContent = 'Masukkan PIN terlebih dahulu.'; err.classList.remove('hidden'); return; }
+
+      if (cfg.gasUrl) {
+        btn.disabled = true;
+        btn.textContent = 'Memverifikasi...';
+        try {
+          const data = await gasPost({ action: 'login', role: state.loginRole, id: state.loginRole === 'guru' ? gid : '', pin });
+          if (data && data.status === 'ok' && data.session) {
+            saveJSON(KEY_SESSION, data.session);
+            state.session = data.session;
+            state.activeTab = 'beranda';
+            gpsRealSynced = false;
+            document.getElementById('loginPinInput').value = '';
+            renderApp();
+            return;
+          }
+          err.textContent = (data && data.message) ? data.message : 'ID atau PIN salah.';
+          err.classList.remove('hidden');
+          return;
+        } catch (e) {
+          err.textContent = 'Gagal terhubung ke server Google Sheets.';
+          err.classList.remove('hidden');
+          return;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem';
+        }
+      }
+
+      let sessionData = null;
+      if (state.loginRole === 'kamad') {
+        if (pin !== '8888') { err.textContent = 'PIN Kepala Madrasah salah.'; err.classList.remove('hidden'); return; }
+        sessionData = { role: 'kamad', id: 'KAMAD', nama: 'K. Muhtaram, S.Th.I, M.Pd.I', exp: Date.now() + 12 * 3600e3, token: '' };
+      } else if (state.loginRole === 'admin') {
+        if (pin !== '9999') { err.textContent = 'PIN Admin / Operator salah.'; err.classList.remove('hidden'); return; }
+        sessionData = { role: 'admin', id: 'ADMIN', nama: 'Ali Musthafa, S.Kom', exp: Date.now() + 12 * 3600e3, token: '' };
+      } else {
+        const g = gurus.find(x => x.id === gid);
+        if (!g || g.aktif === false || pin !== (g.pin || '1234')) { err.textContent = 'ID atau PIN guru salah.'; err.classList.remove('hidden'); return; }
+        sessionData = { role: 'guru', id: g.id, nama: g.nama, jabatan: g.jabatan, exp: Date.now() + 12 * 3600e3, token: '' };
+      }
+
+      saveJSON(KEY_SESSION, sessionData);
+      state.session = sessionData;
+      state.activeTab = 'beranda';
+      gpsRealSynced = false;
+      document.getElementById('loginPinInput').value = '';
+      renderApp();
+    }
+
+    function logout() {
+      hentikanKameraSelfie();
+      localStorage.removeItem(KEY_SESSION);
+      state.session = null;
+      gpsRealSynced = false;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      populateLoginGurus();
+    }
+
+    function navIconSvg(key) {
+      const icons = {
+        beranda: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>',
+        riwayat: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        jurnal: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+        izin: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>',
+        profil: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
+        guru: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        log: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+        laporan: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16v-8"/><path d="M17 16v-3"/></svg>',
+        gps: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.686 7-12a7 7 0 1 0-14 0c0 6.314 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>'
+      };
+      return icons[key] || '';
+    }
+
+    function renderBottomNav() {
+      const role = state.session.role;
+      let items = role === 'guru'
+        ? [
+            { key: 'beranda', label: 'Beranda', target: 'secGuruBeranda' },
+            { key: 'riwayat', label: 'Riwayat', target: 'secGuruRiwayat' },
+            { key: 'jurnal', label: 'Jurnal', action: bukaModalJurnal },
+            { key: 'izin', label: 'Izin', action: bukaModalIzin },
+            { key: 'profil', label: 'Honor', action: bukaModalHonorGuru }
+          ]
+        : role === 'kamad'
+          ? [
+              { key: 'beranda', label: 'Beranda', target: 'secKamadBeranda' },
+              { key: 'izin', label: 'Izin', target: 'secKamadIzin' },
+              { key: 'guru', label: 'Guru', target: 'secKamadGuru' },
+              { key: 'log', label: 'Log Foto', target: 'secKamadLog' },
+              { key: 'laporan', label: 'Laporan', target: 'secKamadLaporan' }
+            ]
+          : [
+              { key: 'beranda', label: 'Beranda', target: 'secAdminBeranda' },
+              { key: 'gps', label: 'GPS', target: 'secAdminGps' },
+              { key: 'guru', label: 'Guru', target: 'secAdminGuru' },
+              { key: 'log', label: 'Log Foto', target: 'secAdminLog' }
+            ];
+
+      window.__navItems = items;
+      document.getElementById('bottomNav').innerHTML = items.map(it => {
+        const active = state.activeTab === it.key;
+        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-1.5 px-1 text-[10px] font-semibold rounded-lg flex flex-col items-center justify-center gap-0.5 ${active ? 'text-[#2E6F5E] bg-[#E8F1EE]' : 'text-gray-600'}">${navIconSvg(it.key)}<span>${it.label}</span></button>`;
       }).join('');
     }
 
-    // --- JURNAL & NILAI ---
-    function renderInputNilaiSiswa() {
-      const box = document.getElementById('listInputNilaiSiswa');
-      const list = siswaList.slice(0, 35);
+    function navClick(key) {
+      const it = (window.__navItems || []).find(x => x.key === key);
+      if (!it) return;
+      state.activeTab = key;
+      renderBottomNav();
+      if (it.action) return it.action();
+      if (it.target) document.getElementById(it.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderApp() {
+      if (!state.session) return logout();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      const role = state.session.role;
+      document.getElementById('headerRoleLabel').textContent = role === 'guru' ? 'Mode Guru' : (role === 'kamad' ? 'Mode Kepala Madrasah' : 'Mode Admin / Operator');
+      document.getElementById('viewGuru').classList.toggle('hidden', role !== 'guru');
+      document.getElementById('viewKamad').classList.toggle('hidden', role !== 'kamad');
+      document.getElementById('viewAdmin').classList.toggle('hidden', role !== 'admin');
+
+      if (role === 'guru') { renderGuru(); muatConfigServer(); muatSiswaServer(false); }
+      if (role === 'kamad') { renderKamad(); muatSemuaServer(false); }
+      if (role === 'admin') { renderAdmin(); muatSemuaServer(false); muatConfigServer(); muatSiswaServer(false); }
+      renderBottomNav();
+      updateSyncUI();
+    }
+
+    function renderLogCardsHtml(list) {
+      if (!list || !list.length) return 'Belum ada log.';
+      return list.slice().reverse().map(l => {
+        const hasFoto = l.fotoUrl && l.fotoUrl !== 'GAGAL_UPLOAD_FOTO';
+        const safeUrl = String(l.fotoUrl || '').replace(/'/g, "\\'");
+        const thumbUrl = hasFoto ? toDrivePreviewUrl(l.fotoUrl, 200) : '';
+        const ket = l.ketepatan || hitungKetepatanLocal(l.jenis, l.waktu);
+        const badgeKet = ket
+          ? `<span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${ket === 'Terlambat' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${ket}</span>`
+          : '';
+        return `<div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${hasFoto
+              ? `<img src="${thumbUrl}" alt="Foto" onclick="bukaPreviewFoto('${safeUrl}')" onerror="handleThumbError(this, '${safeUrl}')" class="w-11 h-11 rounded-lg object-cover border border-gray-200 bg-white shrink-0 cursor-pointer" />`
+              : `<div class="w-11 h-11 rounded-lg bg-gray-200/70 text-gray-400 flex items-center justify-center text-[9px] shrink-0">No Foto</div>`}
+            <div class="min-w-0">
+              <div class="truncate"><b>${l.guruNama}</b> (${l.jenis})${badgeKet}</div>
+              <div class="text-[10px] text-gray-500 truncate">${l.tanggal || ''} • ${l.modeLabel} • ${l.metode}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 flex flex-col items-end gap-1">
+            <span class="text-[10px] text-gray-700">${l.waktu}</span>
+            ${hasFoto
+              ? `<button type="button" onclick="bukaPreviewFoto('${safeUrl}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F1EE] text-[#2E6F5E]">Lihat Foto</button>`
+              : `<span class="text-[10px] text-gray-400">Tanpa foto</span>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderGuru() {
+      const s = state.session;
+      document.getElementById('guruAvatar').textContent = s.nama.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      document.getElementById('guruNama').textContent = s.nama;
+      document.getElementById('guruInfo').textContent = `${s.id} • ${s.jabatan || 'Guru'}`;
+      document.getElementById('badgeModeAktif').textContent = cfg.modeLabel;
+
+      const bp = document.getElementById('badgePanitiaStatus');
+      if (cfg.modeJenis === 'kbm') bp.classList.add('hidden');
+      else {
+        const ok = (cfg.panitiaIds || []).includes(s.id);
+        bp.classList.remove('hidden');
+        bp.textContent = ok ? 'Panitia Terdaftar' : 'Bukan Panitia Event';
+        bp.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600');
+      }
+
+      applyDevGpsVisibility();
+      updateGpsUI();
+      if (!devGpsSim && !gpsRealSynced) {
+        cekGpsAsli(true);
+      }
+
+      updateAbsenButtonsState();
+      const myLogs = logs.filter(l => l.guruId === s.id);
+      document.getElementById('riwayatCount').textContent = myLogs.length + ' catatan';
+      document.getElementById('listRiwayatGuru').innerHTML = renderLogCardsHtml(myLogs);
+      renderJurnalGuru();
+    }
+
+    function renderJurnalGuru() {
+      const box = document.getElementById('listJurnalGuru');
+      if (!box || !state.session) return;
+      const list = jurnals.filter(j => j.guruId === state.session.id);
       if (!list.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">Belum ada master siswa. Tambahkan di tab Admin.</p>';
+        box.innerHTML = 'Belum ada jurnal tercatat.';
         return;
       }
-      box.innerHTML = list.map(s => `
-        <div class="flex items-center justify-between gap-2 py-1.5 text-xs">
-          <div class="truncate">
-            <span class="font-mono text-slate-500">${s.nisn}</span> — <span class="font-medium">${s.nama}</span>
-          </div>
-          <input type="number" min="0" max="100" step="1" placeholder="Skip"
-            data-nisn="${s.nisn}" data-nama="${s.nama}"
-            oninput="this.value = this.value.replace(/[^0-9]/g,'')"
-            class="inp-nilai w-20 border rounded-lg px-2 py-1 text-center" />
+      box.innerHTML = list.slice().reverse().map(j => `
+        <div class="bg-[#F6F7F5] rounded-xl px-3 py-2">
+          <div class="font-bold text-gray-800">${j.kelas} • ${j.tanggal || ''}</div>
+          <div class="text-gray-600">${j.materi}</div>
         </div>
       `).join('');
     }
 
-    async function kirimJurnalNilai(jenisNilai) {
-      const kelas = (document.getElementById('jrnKelas').value || '').trim();
-      const materi = (document.getElementById('jrnMateri').value || '').trim();
-      if (!kelas) return showToast('Isi nama kelas terlebih dahulu.');
-      if (jenisNilai === 'harian' && !materi) return showToast('Isi materi jurnal harian.');
+    function updateGpsUI() {
+      document.getElementById('gpsCoordText').textContent = `${cfg.lat}, ${cfg.lng}`;
+      document.getElementById('gpsRadiusText').textContent = `${cfg.radius} meter`;
+      const badge = document.getElementById('gpsBadge');
+      const jarakEl = document.getElementById('gpsJarakText');
 
-      const nilaiList = [...document.querySelectorAll('.inp-nilai')]
-        .filter(el => el.value !== '')
-        .map(el => {
-          const val = Math.max(0, Math.min(100, parseInt(el.value, 10)));
-          return { nisn: el.dataset.nisn, nama: el.dataset.nama, nilai: val };
-        });
+      if (state.gpsJarak === null || state.gpsJarak === undefined || isNaN(state.gpsJarak)) {
+        jarakEl.textContent = 'Belum terdeteksi';
+        badge.textContent = 'Mengecek GPS';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600';
+        return;
+      }
 
-      const jurnalId = 'JRN-' + Date.now();
-      const payload = {
-        action: 'saveJurnal',
-        jurnalId,
-        tanggal: todayStr(),
-        guruId: session.id,
-        guruNama: session.nama,
-        kelas,
-        materi,
-        jenisNilai,
-        nilaiList
-      };
+      jarakEl.textContent = `${state.gpsJarak} meter`;
+      const inside = state.gpsJarak <= cfg.radius;
+      badge.textContent = inside ? 'Dalam Radius' : 'Luar Radius';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (inside ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600');
+    }
 
-      if (cfg.gasUrl) {
+    function setSimGps(m) {
+      state.gpsJarak = m;
+      gpsRealSynced = false;
+      updateGpsUI();
+    }
+
+    function cekGpsAsli(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast('GPS tidak didukung browser ini.', 'err');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const R = 6371e3;
+          const dLat = (pos.coords.latitude - cfg.lat) * Math.PI / 180;
+          const dLon = (pos.coords.longitude - cfg.lng) * Math.PI / 180;
+          const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(cfg.lat * Math.PI / 180) * Math.cos(pos.coords.latitude * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+          state.gpsJarak = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+          gpsRealSynced = true;
+          updateGpsUI();
+          if (!silent) showToast('Lokasi GPS asli diperbarui.');
+        },
+        () => {
+          if (!silent) showToast('Gagal mengambil GPS asli. Pastikan izin lokasi aktif.', 'err');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function bolehAbsenEvent() {
+      return cfg.modeJenis === 'kbm' || (cfg.panitiaIds || []).includes(state.session.id);
+    }
+
+    async function mulaiAbsen(jenis) {
+      if (sudahAbsenHariIni(state.session.id, jenis)) {
+        return showToast(`Anda sudah absen ${jenis} hari ini (maksimal 1x/hari).`, 'err');
+      }
+      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada ' + cfg.modeLabel, 'err');
+      if (state.gpsJarak === null || isNaN(state.gpsJarak)) {
+        cekGpsAsli(false);
+        return showToast('Menunggu lokasi GPS asli. Coba lagi setelah jarak muncul atau gunakan QR Cadangan.', 'err');
+      }
+      if (state.gpsJarak > cfg.radius) return showToast('Di luar radius sekolah! Gunakan Scan QR Cadangan.', 'err');
+      state.pendingAbsenJenis = jenis;
+      document.getElementById('selfieTitle').textContent = jenis === 'masuk' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang';
+      bukaModal('modalSelfie');
+      await mulaiKameraSelfie();
+    }
+
+    async function mulaiKameraSelfie() {
+      selfieFotoData = '';
+      syncKirimAbsenButton();
+      const video = document.getElementById('selfieVideo');
+      const preview = document.getElementById('selfiePreview');
+      const fallback = document.getElementById('selfieFallback');
+      const status = document.getElementById('selfieStatus');
+      preview.classList.add('hidden');
+      video.classList.add('hidden');
+      fallback.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Browser tidak mendukung kamera langsung.';
+        return;
+      }
+      try {
+        hentikanKameraSelfie();
+        selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = selfieStream;
+        video.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } catch (err) {
+        status.textContent = 'Izin kamera ditolak/tidak tersedia — ambil foto diperlukan.';
+      }
+    }
+
+    function ambilFotoSelfie() {
+      const video = document.getElementById('selfieVideo');
+      const canvas = document.getElementById('selfieCanvas');
+      const preview = document.getElementById('selfiePreview');
+      if (!selfieStream || !video.videoWidth) return showToast('Kamera belum aktif.', 'err');
+
+      const scale = Math.min(1, 640 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      selfieFotoData = canvas.toDataURL('image/jpeg', 0.7);
+      preview.src = selfieFotoData;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+      hentikanKameraSelfie();
+      syncKirimAbsenButton();
+      showToast('Foto selfie berhasil diambil.');
+    }
+
+    function ulangFotoSelfie() { mulaiKameraSelfie(); }
+    function hentikanKameraSelfie() {
+      if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+    }
+
+    async function konfirmasiAbsen(metodeOverride) {
+      const jenis = state.pendingAbsenJenis;
+      if (sudahAbsenHariIni(state.session.id, jenis)) {
+        return showToast(`Anda sudah absen ${jenis} hari ini.`, 'err');
+      }
+      if (!selfieFotoData) {
+        syncKirimAbsenButton();
+        return showToast('Wajib ambil foto terlebih dahulu sebelum mengirim absen.', 'err');
+      }
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const logId = 'L' + Date.now();
+      const tanggal = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      const waktu = `${pad(now.getHours())}.${pad(now.getMinutes())} WIB`;
+      const metode = metodeOverride || 'GPS + Selfie';
+      const jarakKirim = state.gpsJarak !== null ? state.gpsJarak : '';
+      let ketepatan = hitungKetepatanLocal(jenis, waktu);
+
+      let synced = false;
+      let fotoUrl = selfieFotoData;
+      let uploadErr = '';
+
+      if (cfg.gasUrl && state.session.token && !state.simOffline) {
         try {
-          const res = await fetch(cfg.gasUrl, { method: 'POST', body: JSON.stringify(payload) }).then(r => r.json());
-          if (res.status !== 'ok') return showToast(res.message || 'Gagal menyimpan.');
-        } catch {
-          return showToast('Gagal terhubung ke server.');
+          const out = await gasPost({
+            action: 'absen',
+            token: state.session.token,
+            id: logId,
+            tanggal,
+            waktu,
+            guruId: state.session.id,
+            nama: state.session.nama,
+            jenis,
+            mode: cfg.modeLabel,
+            metode,
+            jarak: jarakKirim,
+            selfieBase64: selfieFotoData
+          });
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
+          synced = true;
+          if (out.ketepatan) ketepatan = out.ketepatan;
+          if (out.uploadError) {
+            uploadErr = out.uploadError;
+            fotoUrl = 'GAGAL_UPLOAD_FOTO';
+          } else if (out.selfieUrl) {
+            fotoUrl = out.selfieUrl;
+          }
+        } catch (err) {
+          showToast('Gagal kirim ke server, disimpan ke antrean offline.', 'err');
         }
       }
 
-      if (jenisNilai === 'harian') {
-        jurnals.unshift({ id: jurnalId, tanggal: payload.tanggal, guruId: session.id, guruNama: session.nama, kelas, materi });
-        saveJSON(KEY_JURNAL, jurnals);
-        renderJurnalSaya();
+      logs.push({
+        id: logId, guruId: state.session.id, guruNama: state.session.nama,
+        jenis, modeJenis: cfg.modeJenis, modeLabel: cfg.modeLabel,
+        jarak: jarakKirim, metode, waktu, tanggal, ketepatan, synced, fotoUrl
+      });
+      saveJSON(KEY_LOGS, logs);
+      tutupModal('modalSelfie');
+      renderGuru();
+      updateSyncUI();
+      if (uploadErr) {
+        showToast('Absensi masuk, tapi foto gagal: ' + uploadErr, 'err');
+      } else {
+        const suffix = ketepatan ? ` (${ketepatan})` : '';
+        showToast((synced ? 'Absensi tercatat di Logs.' : 'Disimpan ke antrean offline.') + suffix);
       }
-      document.querySelectorAll('.inp-nilai').forEach(el => { el.value = ''; });
-      showToast(jenisNilai === 'harian' ? 'Jurnal & nilai harian tersimpan.' : `Nilai ${jenisNilai.toUpperCase()} tersimpan.`);
     }
 
-    function renderJurnalSaya() {
-      const box = document.getElementById('listJurnalSaya');
-      const list = (session.role === 'admin' || session.role === 'kamad')
-        ? jurnals
-        : jurnals.filter(j => j.guruId === session.id);
+    function bukaModalQr() { bukaModal('modalQr'); }
+    function verifikasiQr() {
+      if (sudahAbsenHariIni(state.session.id, 'masuk')) {
+        return showToast('Anda sudah absen masuk hari ini.', 'err');
+      }
+      if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia.', 'err');
+      if (document.getElementById('inputQrKode').value.trim() !== cfg.qr) return showToast('Kode QR tidak sesuai.', 'err');
+      tutupModal('modalQr');
+      state.pendingAbsenJenis = 'masuk';
+      bukaModal('modalSelfie');
+      document.getElementById('selfieTitle').textContent = 'Konfirmasi Absen Masuk (QR)';
+      mulaiKameraSelfie();
+    }
+
+    function bukaModalIzin() { bukaModal('modalIzin'); }
+    async function kirimIzin() {
+      const alasan = document.getElementById('izinAlasan').value.trim();
+      if (!alasan) return showToast('Isi keterangan izin terlebih dahulu.', 'err');
+      const item = {
+        id: 'I' + Date.now(),
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        guruId: state.session.id,
+        guruNama: state.session.nama,
+        jenis: document.getElementById('izinJenis').value,
+        alasan,
+        status: 'Menunggu',
+        synced: false
+      };
+      if (cfg.gasUrl && state.session.token && !state.simOffline) {
+        try {
+          const out = await gasPost(Object.assign({ action: 'saveIzin', token: state.session.token }, item));
+          if (out.status === 'ok') item.synced = true;
+        } catch (e) {}
+      }
+      izins.push(item);
+      saveJSON(KEY_IZIN, izins);
+      document.getElementById('izinAlasan').value = '';
+      tutupModal('modalIzin');
+      updateSyncUI();
+      showToast(item.synced ? 'Pengajuan izin tersimpan di Sheet Izin.' : 'Pengajuan izin disimpan offline.');
+    }
+
+    function renderNilaiSiswaModal() {
+      const box = document.getElementById('listNilaiSiswaModal');
+      if (!box) return;
+      const list = siswaList.slice(0, 35);
       if (!list.length) {
-        box.innerHTML = '<p class="text-slate-400">Belum ada jurnal tercatat.</p>';
+        box.innerHTML = '<div class="text-[11px] text-gray-400 py-2 text-center">Master siswa kosong (diisi Admin).</div>';
         return;
       }
-      box.innerHTML = list.map(j => `
-        <div class="border rounded-xl p-2.5 bg-slate-50">
-          <div class="font-semibold text-slate-800">${j.kelas} • ${j.tanggal}</div>
-          <div class="text-slate-600">${j.materi}</div>
-          <div class="text-[10px] text-slate-400">Oleh: ${j.guruNama}</div>
+      box.innerHTML = list.map(s => `
+        <div class="flex items-center justify-between gap-2 py-1 text-[11px]">
+          <div class="truncate"><span class="font-mono text-gray-400">${s.nisn}</span> • <b>${s.nama}</b></div>
+          <input type="number" min="0" max="100" step="1" placeholder="Skip"
+            data-nisn="${s.nisn}" data-nama="${s.nama}"
+            oninput="this.value = this.value.replace(/[^0-9]/g,'')"
+            class="inp-nilai-siswa w-16 rounded border border-gray-200 px-1.5 py-0.5 text-center bg-[#F6F7F5]" />
         </div>
       `).join('');
     }
 
+    function bukaModalJurnal() {
+      renderNilaiSiswaModal();
+      bukaModal('modalJurnal');
+    }
+
+    async function simpanJurnal(jenisNilai = 'harian') {
+      const kelas = document.getElementById('jurnalKelas').value.trim();
+      const materi = document.getElementById('jurnalMateri').value.trim();
+      if (!kelas) return showToast('Lengkapi kelas / mapel.', 'err');
+      if (jenisNilai === 'harian' && !materi) return showToast('Lengkapi materi jurnal harian.', 'err');
+
+      const nilaiList = Array.from(document.querySelectorAll('.inp-nilai-siswa'))
+        .filter(el => el.value !== '')
+        .map(el => ({
+          nisn: el.dataset.nisn,
+          nama: el.dataset.nama,
+          nilai: Math.max(0, Math.min(100, parseInt(el.value, 10)))
+        }));
+
+      const item = {
+        id: 'J' + Date.now(),
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        guruId: state.session.id,
+        guruNama: state.session.nama,
+        kelas,
+        materi: materi || ('Input Nilai ' + jenisNilai.toUpperCase()),
+        jenisNilai,
+        nilaiList,
+        synced: false
+      };
+
+      if (cfg.gasUrl && state.session.token && !state.simOffline) {
+        try {
+          const out = await gasPost(Object.assign({ action: 'saveJurnal', token: state.session.token }, item));
+          if (out.status === 'ok') item.synced = true;
+        } catch (e) {}
+      }
+
+      if (jenisNilai === 'harian') {
+        jurnals.push(item);
+        saveJSON(KEY_JURNAL, jurnals);
+        renderJurnalGuru();
+      }
+      document.querySelectorAll('.inp-nilai-siswa').forEach(el => { el.value = ''; });
+      updateSyncUI();
+      showToast(jenisNilai === 'harian' ? 'Jurnal & nilai harian tersimpan.' : `Nilai ${jenisNilai.toUpperCase()} tersimpan (menimpa nilai lama).`);
+    }
+
     async function cetakRekapNilai() {
-      const kelas = (document.getElementById('jrnKelas').value || '').trim();
-      if (!cfg.gasUrl) return showToast('Atur URL GAS di tab Admin untuk mencetak rekap.');
+      const kelas = (document.getElementById('jurnalKelas').value || '').trim();
+      if (!cfg.gasUrl) return showToast('URL GAS belum diatur di Admin.', 'err');
       try {
-        const url = `${cfg.gasUrl}?action=getRekapNilai&guruId=${encodeURIComponent(session.id)}&role=${encodeURIComponent(session.role)}&kelas=${encodeURIComponent(kelas)}`;
-        const res = await fetch(url).then(r => r.json());
+        const res = await gasGet({
+          action: 'getRekapNilai',
+          guruId: state.session.id,
+          role: state.session.role,
+          kelas
+        });
         const rekap = res.rekap || [];
         const rows = rekap.map((r, i) => `
           <tr>
-            <td>${i + 1}</td>
-            <td>${r.nisn}</td>
-            <td>${r.nama}</td>
-            <td style="text-align:center">${r.rataHarian ?? '-'}</td>
-            <td style="text-align:center">${r.uts ?? '-'}</td>
-            <td style="text-align:center">${r.asas ?? '-'}</td>
-            <td style="text-align:center"><b>${r.nilaiAkhir ?? '-'}</b></td>
+            <td style="border:1px solid #333;padding:5px;text-align:center;">${i + 1}</td>
+            <td style="border:1px solid #333;padding:5px;">${r.nisn}</td>
+            <td style="border:1px solid #333;padding:5px;">${r.nama}</td>
+            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.rataHarian ?? '-'}</td>
+            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.uts ?? '-'}</td>
+            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.asas ?? '-'}</td>
+            <td style="border:1px solid #333;padding:5px;text-align:center;"><b>${r.nilaiAkhir ?? '-'}</b></td>
           </tr>
         `).join('');
-        const w = window.open('', '_blank');
-        w.document.write(`
-          <html><head><title>Rekap Nilai — MTs Tarbiyatul Islamiyah</title>
-          <style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #333;padding:6px}</style>
-          </head><body>
-          <h3 style="margin:0">MTs Tarbiyatul Islamiyah</h3>
-          <p style="margin:4px 0 12px">Rekap Nilai Keseluruhan ${kelas ? '(' + kelas + ')' : '(Semua)'} • Bobot: 50% Harian, 20% UTS, 30% ASAS</p>
-          <table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>Rata Harian</th><th>UTS</th><th>ASAS</th><th>Nilai Akhir</th></tr></thead>
-          <tbody>${rows}</tbody></table>
-          <script>window.print();<\/script></body></html>
-        `);
-        w.document.close();
-      } catch {
-        showToast('Gagal memuat rekap nilai.');
+        const area = document.getElementById('printArea');
+        area.innerHTML = `
+          <h2 style="text-align:center;font-weight:bold;margin-bottom:4px;">REKAP NILAI KESELURUHAN</h2>
+          <p style="text-align:center;font-size:11px;margin-bottom:10px;">MTs Tarbiyatul Islamiyah • Bobot: 50% Harian, 20% UTS, 30% ASAS</p>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr>
+              <th style="border:1px solid #333;padding:5px;">No</th>
+              <th style="border:1px solid #333;padding:5px;">NISN</th>
+              <th style="border:1px solid #333;padding:5px;">Nama</th>
+              <th style="border:1px solid #333;padding:5px;">Harian</th>
+              <th style="border:1px solid #333;padding:5px;">UTS</th>
+              <th style="border:1px solid #333;padding:5px;">ASAS</th>
+              <th style="border:1px solid #333;padding:5px;">Nilai Akhir</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+        area.classList.add('active-print');
+        window.print();
+        setTimeout(() => area.classList.remove('active-print'), 500);
+      } catch (e) {
+        showToast('Gagal memuat rekap nilai.', 'err');
       }
     }
 
-    // --- ADMIN ---
-    function fillAdminInputs() {
+    function hitungHonorGuru(gid) {
+      const hadirKbm = logs.filter(l => l.guruId === gid && l.jenis === 'masuk' && l.modeJenis === 'kbm').length;
+      const hadirEvt = logs.filter(l => l.guruId === gid && l.jenis === 'masuk' && l.modeJenis !== 'kbm').length;
+      const totalKbm = hadirKbm * Number(cfg.honorKbm);
+      const totalEvt = hadirEvt * Number(cfg.honorEvent);
+      return { hadirKbm, hadirEvt, totalKbm, totalEvt, grand: totalKbm + totalEvt };
+    }
+
+    function bukaModalHonorGuru() {
+      const h = hitungHonorGuru(state.session.id);
+      document.getElementById('isiModalHonor').innerHTML = `
+        <div class="flex justify-between"><span>Hadir KBM (${h.hadirKbm} × ${fmtRp(cfg.honorKbm)})</span><b>${fmtRp(h.totalKbm)}</b></div>
+        <div class="flex justify-between"><span>Hadir Event (${h.hadirEvt} × ${fmtRp(cfg.honorEvent)})</span><b>${fmtRp(h.totalEvt)}</b></div>
+        <hr class="border-gray-200"/>
+        <div class="flex justify-between text-[#2E6F5E] text-sm font-bold"><span>Total Estimasi</span><span>${fmtRp(h.grand)}</span></div>
+      `;
+      bukaModal('modalHonor');
+    }
+
+    function toggleOfflineMode() {
+      state.simOffline = document.getElementById('toggleOffline').checked;
+      document.getElementById('offlineKnob').style.transform = state.simOffline ? 'translateX(16px)' : 'translateX(0)';
+      document.getElementById('statusDot').className = 'w-2.5 h-2.5 rounded-full ' + (state.simOffline ? 'bg-amber-500' : 'bg-emerald-500');
+      document.getElementById('statusText').textContent = state.simOffline ? 'Offline (Simulasi)' : 'Online';
+    }
+
+    function updateSyncUI() {
+      const q = logs.filter(l => !l.synced).length + izins.filter(i => !i.synced).length + jurnals.filter(j => !j.synced).length;
+      const el = document.getElementById('syncStatusText');
+      if (el) el.textContent = `Antrean offline: ${q} data`;
+    }
+
+    async function sinkronisasiSekarang() {
+      if (state.simOffline) return showToast('Matikan simulasi offline dulu.', 'err');
+      if (!cfg.gasUrl || !state.session.token) {
+        [logs, izins, jurnals].forEach(arr => arr.forEach(x => x.synced = true));
+        saveJSON(KEY_LOGS, logs); saveJSON(KEY_IZIN, izins); saveJSON(KEY_JURNAL, jurnals);
+        updateSyncUI();
+        renderGuru();
+        return showToast('Antrean ditandai lokal.');
+      }
+      for (const l of logs.filter(x => !x.synced)) {
+        try {
+          const isB64 = String(l.fotoUrl || '').startsWith('data:image/');
+          const out = await gasPost({
+            action: 'absen', token: state.session.token,
+            id: l.id, tanggal: l.tanggal, waktu: l.waktu, guruId: l.guruId, nama: l.guruNama,
+            jenis: l.jenis, mode: l.modeLabel, metode: l.metode, jarak: l.jarak,
+            selfieBase64: isB64 ? l.fotoUrl : ''
+          });
+          if (out.status === 'ok') {
+            l.synced = true;
+            if (out.ketepatan) l.ketepatan = out.ketepatan;
+            if (out.selfieUrl) l.fotoUrl = out.selfieUrl;
+          }
+        } catch (e) {}
+      }
+      for (const iz of izins.filter(x => !x.synced)) {
+        try {
+          const out = await gasPost(Object.assign({ action: 'saveIzin', token: state.session.token }, iz));
+          if (out.status === 'ok') iz.synced = true;
+        } catch (e) {}
+      }
+      for (const jr of jurnals.filter(x => !x.synced)) {
+        try {
+          const out = await gasPost(Object.assign({ action: 'saveJurnal', token: state.session.token }, jr));
+          if (out.status === 'ok') jr.synced = true;
+        } catch (e) {}
+      }
+      saveJSON(KEY_LOGS, logs); saveJSON(KEY_IZIN, izins); saveJSON(KEY_JURNAL, jurnals);
+      updateSyncUI();
+      renderGuru();
+      showToast('Sinkronisasi selesai.');
+    }
+
+    async function muatConfigServer() {
+      if (!cfg.gasUrl || state.simOffline) return;
+      try {
+        const res = await gasGet({ action: 'getConfig' });
+        if (res && res.status === 'ok' && res.config) {
+          cfg.jamMasuk = String(res.config.jamMasuk || '');
+          saveJSON(KEY_CFG, cfg);
+          const el = document.getElementById('cfgJamMasuk');
+          if (el) el.value = cfg.jamMasuk;
+        }
+      } catch (e) {}
+    }
+
+    async function muatSiswaServer(manual = false) {
+      if (!cfg.gasUrl || state.simOffline) return renderSiswaAdmin();
+      try {
+        const res = await gasGet({ action: 'getSiswa' });
+        if (res && res.status === 'ok' && Array.isArray(res.siswa)) {
+          siswaList = res.siswa;
+          saveJSON(KEY_SISWA, siswaList);
+          renderSiswaAdmin();
+          renderNilaiSiswaModal();
+          if (manual) showToast('Master siswa tersinkron.');
+        }
+      } catch (e) {
+        if (manual) showToast('Gagal memuat master siswa.', 'err');
+      }
+    }
+
+    async function muatSemuaServer(manual = false) {
+      if (!cfg.gasUrl || !state.session?.token || state.simOffline) return;
+      try {
+        const [dLogs, dUsers, dIzin, dJurnal] = await Promise.all([
+          gasGet({ action: 'getLogs', token: state.session.token }),
+          gasGet({ action: 'getUsers', token: state.session.token }),
+          gasGet({ action: 'getIzin', token: state.session.token }),
+          gasGet({ action: 'getJurnal', token: state.session.token })
+        ]);
+        if (dLogs.status === 'ok') {
+          logs = dLogs.logs.concat(logs.filter(x => !x.synced));
+          saveJSON(KEY_LOGS, logs);
+        }
+        if (dUsers.status === 'ok' && dUsers.users.length) {
+          gurus = dUsers.users;
+          saveJSON(KEY_GURUS, gurus);
+        }
+        if (dIzin.status === 'ok') {
+          izins = dIzin.izins.concat(izins.filter(x => !x.synced));
+          saveJSON(KEY_IZIN, izins);
+        }
+        if (dJurnal.status === 'ok') {
+          jurnals = dJurnal.jurnals.concat(jurnals.filter(x => !x.synced));
+          saveJSON(KEY_JURNAL, jurnals);
+        }
+        if (state.session.role === 'kamad') renderKamad();
+        if (state.session.role === 'admin') renderAdmin();
+        if (manual) showToast('Data tersinkron dari Google Sheets.');
+      } catch (e) {
+        if (manual) showToast('Gagal refresh dari Google Sheets.', 'err');
+      }
+    }
+
+    function tampilkanNotif() { showToast(`Mode aktif: ${cfg.modeLabel} • Jam masuk: ${cfg.jamMasuk || 'belum diatur'}`); }
+
+    function renderModePanel(containerId) {
+      const el = document.getElementById(containerId);
+      const isEvent = cfg.modeJenis !== 'kbm';
+      el.innerHTML = `
+        <h2 class="text-sm font-bold text-gray-900">Mode Kegiatan Aktif</h2>
+        <select id="${containerId}_sel" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-[#F6F7F5]">
+          <option value="kbm" ${cfg.modeJenis==='kbm'?'selected':''}>KBM Harian</option>
+          <option value="event" ${cfg.modeJenis==='event'?'selected':''}>Event / Panitia</option>
+        </select>
+        <input id="${containerId}_custom" type="text" value="${cfg.modeJenis!=='kbm'?cfg.modeLabel:''}" placeholder="Nama event kustom" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-[#F6F7F5]" />
+        <button type="button" onclick="terapkanMode('${containerId}')" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2 rounded-xl">Terapkan Mode Kegiatan</button>
+        ${isEvent ? `<div class="space-y-1.5 pt-2 border-t">${gurus.map(g => `<label class="flex items-center gap-2 text-xs bg-[#F6F7F5] px-2.5 py-1.5 rounded-lg"><input type="checkbox" value="${g.id}" class="chkPanitia" ${(cfg.panitiaIds||[]).includes(g.id)?'checked':''}/><span>${g.nama}</span></label>`).join('')}<button type="button" onclick="simpanPanitia()" class="w-full bg-gray-800 text-white text-xs font-semibold py-2 rounded-xl">Simpan Panitia</button></div>` : ''}
+      `;
+    }
+
+    function terapkanMode(cid) {
+      const sel = document.getElementById(cid + '_sel').value;
+      const custom = document.getElementById(cid + '_custom').value.trim();
+      cfg.modeJenis = sel === 'kbm' ? 'kbm' : 'event';
+      cfg.modeLabel = sel === 'kbm' ? 'KBM Harian' : (custom || 'Panitia Ujian / ASAS');
+      saveJSON(KEY_CFG, cfg);
+      renderApp();
+      showToast('Mode diubah ke ' + cfg.modeLabel);
+    }
+
+    function simpanPanitia() {
+      cfg.panitiaIds = Array.from(document.querySelectorAll('.chkPanitia:checked')).map(c => c.value);
+      saveJSON(KEY_CFG, cfg);
+      showToast('Daftar panitia disimpan.');
+    }
+
+    function renderKamad() {
+      document.getElementById('inputHonorKbm').value = cfg.honorKbm;
+      document.getElementById('inputHonorEvent').value = cfg.honorEvent;
+      document.getElementById('adminModePanel').innerHTML = '';
+      renderModePanel('kamadModePanel');
+      document.getElementById('listIzinKamad').innerHTML = izins.length
+        ? izins.map((iz, i) => `<div class="bg-[#F6F7F5] rounded-xl p-3 space-y-1.5"><div class="flex justify-between font-bold"><span>${iz.guruNama}</span><span>${iz.status}</span></div><div>${iz.jenis} • ${iz.alasan}</div>${iz.status==='Menunggu'?`<div class="flex gap-2"><button onclick="ubahStatusIzin(${i},'Disetujui')" class="flex-1 bg-[#2E6F5E] text-white py-1 rounded-lg">Setujui</button><button onclick="ubahStatusIzin(${i},'Ditolak')" class="flex-1 bg-red-600 text-white py-1 rounded-lg">Tolak</button></div>`:''}</div>`).join('')
+        : 'Belum ada pengajuan izin.';
+      renderGuruList('listGuruKamad');
+      document.getElementById('listLogKamad').innerHTML = renderLogCardsHtml(logs);
+      let grandAll = 0;
+      document.getElementById('ringkasanHonorKamad').innerHTML = gurus.map(g => {
+        const h = hitungHonorGuru(g.id); grandAll += h.grand;
+        return `<div class="flex justify-between bg-[#F6F7F5] rounded-xl px-3 py-2"><span>${g.nama}</span><b class="text-[#2E6F5E]">${fmtRp(h.grand)}</b></div>`;
+      }).join('') + `<div class="flex justify-between pt-2 border-t font-bold"><span>Grand Total</span><span>${fmtRp(grandAll)}</span></div>`;
+    }
+
+    function simpanTarifHonor() {
+      cfg.honorKbm = Number(document.getElementById('inputHonorKbm').value) || 0;
+      cfg.honorEvent = Number(document.getElementById('inputHonorEvent').value) || 0;
+      saveJSON(KEY_CFG, cfg);
+      renderKamad();
+      showToast('Tarif honor disimpan.');
+    }
+
+    async function ubahStatusIzin(i, status) {
+      const iz = izins[i];
+      if (!iz) return;
+      iz.status = status;
+      saveJSON(KEY_IZIN, izins);
+      if (cfg.gasUrl && state.session?.token && !state.simOffline) {
+        try {
+          await gasPost({ action: 'updateIzinStatus', token: state.session.token, id: iz.id, status });
+        } catch (e) {}
+      }
+      renderKamad();
+      showToast('Status izin diperbarui.');
+    }
+
+    function renderAdmin() {
+      document.getElementById('kamadModePanel').innerHTML = '';
+      renderModePanel('adminModePanel');
       document.getElementById('cfgLat').value = cfg.lat;
       document.getElementById('cfgLng').value = cfg.lng;
       document.getElementById('cfgRadius').value = cfg.radius;
       document.getElementById('cfgJamMasuk').value = cfg.jamMasuk || '';
       document.getElementById('cfgQr').value = cfg.qr;
-      document.getElementById('cfgGasUrl').value = cfg.gasUrl;
+      document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
+      const chkDev = document.getElementById('toggleDevGps');
+      if (chkDev) chkDev.checked = devGpsSim;
+      renderSiswaAdmin();
+      renderGuruList('listGuruAdmin');
+      document.getElementById('listLogAdmin').innerHTML = renderLogCardsHtml(logs);
     }
 
     async function simpanConfigTeknis() {
@@ -581,38 +1586,32 @@
       cfg.lng = parseFloat(document.getElementById('cfgLng').value) || cfg.lng;
       cfg.radius = parseInt(document.getElementById('cfgRadius').value, 10) || cfg.radius;
       cfg.jamMasuk = document.getElementById('cfgJamMasuk').value || '';
-      cfg.qr = (document.getElementById('cfgQr').value || '').trim() || cfg.qr;
-      cfg.gasUrl = (document.getElementById('cfgGasUrl').value || '').trim();
+      cfg.qr = document.getElementById('cfgQr').value.trim() || cfg.qr;
+      cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
       saveJSON(KEY_CFG, cfg);
-      updateJamMasukInfo();
+      gpsRealSynced = false;
 
-      if (cfg.gasUrl) {
+      if (cfg.gasUrl && state.session?.token && !state.simOffline) {
         try {
-          await fetch(cfg.gasUrl, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'saveConfig', jamMasuk: cfg.jamMasuk })
-          });
-        } catch {}
+          await gasPost({ action: 'saveConfig', token: state.session.token, jamMasuk: cfg.jamMasuk });
+        } catch (e) {}
       }
-      showToast('Pengaturan teknis tersimpan.');
+      showToast('Pengaturan teknis & jam masuk disimpan.');
     }
 
     async function simpanSiswaAdmin() {
       const nisn = (document.getElementById('inpSiswaNisn').value || '').trim();
       const nama = (document.getElementById('inpSiswaNama').value || '').trim();
-      if (!nisn || !nama) return showToast('NISN dan Nama wajib diisi.');
+      if (!nisn || !nama) return showToast('NISN dan Nama siswa wajib diisi.', 'err');
 
-      if (cfg.gasUrl) {
+      if (cfg.gasUrl && state.session?.token && !state.simOffline) {
         try {
-          const res = await fetch(cfg.gasUrl, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'saveSiswa', nisn, nama })
-          }).then(r => r.json());
-          if (res.status === 'ok' && Array.isArray(res.siswa)) {
-            siswaList = res.siswa;
+          const out = await gasPost({ action: 'saveSiswa', token: state.session.token, nisn, nama });
+          if (out && out.status === 'ok' && Array.isArray(out.siswa)) {
+            siswaList = out.siswa;
             saveJSON(KEY_SISWA, siswaList);
           }
-        } catch {}
+        } catch (e) {}
       }
 
       const idx = siswaList.findIndex(s => s.nisn === nisn);
@@ -623,74 +1622,156 @@
       document.getElementById('inpSiswaNisn').value = '';
       document.getElementById('inpSiswaNama').value = '';
       renderSiswaAdmin();
-      renderInputNilaiSiswa();
+      renderNilaiSiswaModal();
       showToast('Data siswa tersimpan.');
     }
 
     async function hapusSiswaAdmin(nisn) {
-      if (cfg.gasUrl) {
+      if (cfg.gasUrl && state.session?.token && !state.simOffline) {
         try {
-          await fetch(cfg.gasUrl, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'deleteSiswa', nisn })
-          });
-        } catch {}
+          await gasPost({ action: 'deleteSiswa', token: state.session.token, nisn });
+        } catch (e) {}
       }
       siswaList = siswaList.filter(s => s.nisn !== nisn);
       saveJSON(KEY_SISWA, siswaList);
       renderSiswaAdmin();
-      renderInputNilaiSiswa();
+      renderNilaiSiswaModal();
       showToast('Siswa dihapus.');
     }
 
     function renderSiswaAdmin() {
       const box = document.getElementById('listSiswaAdmin');
+      if (!box) return;
       if (!siswaList.length) {
-        box.innerHTML = '<p class="text-slate-400 py-3">Belum ada data siswa.</p>';
+        box.innerHTML = '<div class="text-gray-400 py-2">Belum ada master siswa.</div>';
         return;
       }
       box.innerHTML = siswaList.map(s => `
-        <div class="flex items-center justify-between py-2">
-          <div><span class="font-mono text-slate-500">${s.nisn}</span> — <b>${s.nama}</b></div>
-          <button onclick="hapusSiswaAdmin('${s.nisn}')" class="text-rose-600 font-semibold">Hapus</button>
+        <div class="flex items-center justify-between bg-[#F6F7F5] rounded-lg px-2.5 py-1.5">
+          <div class="truncate"><span class="font-mono text-gray-500">${s.nisn}</span> • <b>${s.nama}</b></div>
+          <button type="button" onclick="hapusSiswaAdmin('${s.nisn}')" class="text-red-600 font-semibold ml-2">Hapus</button>
         </div>
       `).join('');
     }
 
-    async function muatSiswa() {
-      if (!cfg.gasUrl) return renderInputNilaiSiswa();
-      try {
-        const res = await fetch(`${cfg.gasUrl}?action=getSiswa`).then(r => r.json());
-        if (res.status === 'ok' && Array.isArray(res.siswa)) {
-          siswaList = res.siswa;
-          saveJSON(KEY_SISWA, siswaList);
-          renderSiswaAdmin();
-          renderInputNilaiSiswa();
-        }
-      } catch {}
+    function renderGuruList(cid) {
+      document.getElementById(cid).innerHTML = gurus.map((g, i) => `
+        <div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0"><div class="font-bold truncate">${g.nama}</div><div class="text-[10px] text-gray-500">${g.id} • ${g.jabatan}</div></div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="bukaModalGuru(${i})" class="px-2 py-1 rounded-lg bg-white border font-semibold">Edit</button>
+            <button type="button" onclick="hapusGuru(${i})" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 font-semibold">Hapus</button>
+          </div>
+        </div>`).join('');
     }
 
-    async function sinkronServer() {
-      if (!cfg.gasUrl || !session) return;
-      try {
-        const cRes = await fetch(`${cfg.gasUrl}?action=getConfig`).then(r => r.json());
-        if (cRes.status === 'ok' && cRes.config) {
-          cfg.jamMasuk = cRes.config.jamMasuk || '';
-          saveJSON(KEY_CFG, cfg);
-          fillAdminInputs();
-          updateJamMasukInfo();
-        }
-        await muatSiswa();
-        const jRes = await fetch(`${cfg.gasUrl}?action=getJurnal&guruId=${encodeURIComponent(session.id)}&role=${encodeURIComponent(session.role)}`).then(r => r.json());
-        if (jRes.status === 'ok' && Array.isArray(jRes.jurnal)) {
-          jurnals = jRes.jurnal;
-          saveJSON(KEY_JURNAL, jurnals);
-          renderJurnalSaya();
-        }
-      } catch {}
+    function bukaModalGuru(idx = -1) {
+      document.getElementById('formGuruIdx').value = idx;
+      if (idx >= 0) {
+        const g = gurus[idx];
+        document.getElementById('modalGuruTitle').textContent = 'Edit Akun Guru';
+        document.getElementById('formGuruId').value = g.id;
+        document.getElementById('formGuruNama').value = g.nama;
+        document.getElementById('formGuruJabatan').value = g.jabatan;
+        document.getElementById('formGuruPin').value = '';
+        document.getElementById('formGuruAktif').value = String(g.aktif !== false);
+      } else {
+        document.getElementById('modalGuruTitle').textContent = 'Tambah Akun Guru';
+        document.getElementById('formGuruId').value = 'G00' + (gurus.length + 1);
+        document.getElementById('formGuruNama').value = '';
+        document.getElementById('formGuruJabatan').value = '';
+        document.getElementById('formGuruPin').value = '';
+        document.getElementById('formGuruAktif').value = 'true';
+      }
+      bukaModal('modalGuruForm');
     }
 
-    if (session) bootApp();
+    async function simpanGuru() {
+      const idx = parseInt(document.getElementById('formGuruIdx').value, 10);
+      const pinBaru = document.getElementById('formGuruPin').value.trim();
+      const data = {
+        id: document.getElementById('formGuruId').value.trim(),
+        role: 'guru',
+        nama: document.getElementById('formGuruNama').value.trim(),
+        jabatan: document.getElementById('formGuruJabatan').value.trim() || 'Guru',
+        aktif: document.getElementById('formGuruAktif').value === 'true'
+      };
+      if (!data.id || !data.nama) return showToast('ID dan Nama wajib diisi.', 'err');
+
+      if (cfg.gasUrl && state.session?.token && !state.simOffline) {
+        try {
+          const out = await gasPost(Object.assign({ action: 'upsertUser', token: state.session.token, pin: pinBaru }, data));
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal simpan di Sheet Users.', 'err');
+        } catch (e) {
+          return showToast('Gagal menghubungi server Google Sheets.', 'err');
+        }
+      }
+
+      if (idx >= 0) gurus[idx] = Object.assign({}, gurus[idx], data, pinBaru ? { pin: pinBaru } : {});
+      else gurus.push(Object.assign({}, data, { pin: pinBaru || '1234' }));
+      saveJSON(KEY_GURUS, gurus);
+      tutupModal('modalGuruForm');
+      if (state.session.role === 'kamad') renderKamad();
+      else renderAdmin();
+      showToast('Akun guru disimpan.');
+    }
+
+    async function hapusGuru(idx) {
+      if (gurus.length <= 1) return showToast('Minimal harus ada 1 akun guru.', 'err');
+      const target = gurus[idx];
+      if (!target || !confirm(`Hapus akun guru ${target.nama} (${target.id})?`)) return;
+
+      if (cfg.gasUrl && state.session && state.session.token && !state.simOffline) {
+        try {
+          const out = await gasPost({ action: 'deleteUser', token: state.session.token, id: target.id });
+          if (out.status !== 'ok') return showToast(out.message || 'Gagal hapus di Sheet Users.', 'err');
+        } catch (e) {
+          return showToast('Gagal menghubungi server Google Sheets.', 'err');
+        }
+      }
+
+      gurus.splice(idx, 1);
+      saveJSON(KEY_GURUS, gurus);
+      cfg.panitiaIds = (cfg.panitiaIds || []).filter(id => id !== target.id);
+      saveJSON(KEY_CFG, cfg);
+      if (state.session.role === 'kamad') renderKamad();
+      else renderAdmin();
+      showToast(`Akun guru ${target.nama} dihapus.`);
+    }
+
+    function cetakLaporan(scope) {
+      const judul = scope === 'kbm' ? 'LAPORAN REKAPITULASI KEHADIRAN & HONOR KBM'
+        : scope === 'event' ? `LAPORAN KEHADIRAN & HONOR ${cfg.modeLabel.toUpperCase()}`
+        : 'LAPORAN GABUNGAN KEHADIRAN & HONOR GURU';
+      let total = 0;
+      const rows = gurus.map((g, i) => {
+        const h = hitungHonorGuru(g.id);
+        const sub = scope === 'kbm' ? h.totalKbm : scope === 'event' ? h.totalEvt : h.grand;
+        total += sub;
+        return `<tr><td style="border:1px solid #333;padding:6px;text-align:center;">${i+1}</td><td style="border:1px solid #333;padding:6px;">${g.nama}</td><td style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(sub)}</td></tr>`;
+      }).join('');
+      const area = document.getElementById('printArea');
+      area.innerHTML = `<h2 style="text-align:center;font-weight:bold;">${judul}</h2><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr><th style="border:1px solid #333;padding:6px;">No</th><th style="border:1px solid #333;padding:6px;">Nama</th><th style="border:1px solid #333;padding:6px;">Honor</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="2" style="border:1px solid #333;padding:6px;text-align:right;">GRAND TOTAL</th><th style="border:1px solid #333;padding:6px;text-align:right;">${fmtRp(total)}</th></tr></tfoot></table>`;
+      area.classList.add('active-print');
+      window.print();
+      setTimeout(() => area.classList.remove('active-print'), 500);
+    }
+
+    (function init() {
+      const qp = new URLSearchParams(location.search);
+      if (qp.get('devgps') === '1') {
+        devGpsSim = true;
+        localStorage.setItem(KEY_DEV_GPS, '1');
+      } else if (qp.get('devgps') === '0') {
+        devGpsSim = false;
+        localStorage.setItem(KEY_DEV_GPS, '0');
+      }
+      initDynamicManifest();
+      applyDevGpsVisibility();
+      populateLoginGurus();
+      const saved = loadJSON(KEY_SESSION, null);
+      if (saved && saved.exp > Date.now()) { state.session = saved; renderApp(); }
+    })();
   </script>
 </body>
 </html>
