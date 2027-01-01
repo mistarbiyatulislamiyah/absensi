@@ -395,6 +395,9 @@
       <h3 class="font-bold text-sm text-gray-900">Jurnal &amp; Nilai Siswa (0–100 Bulat)</h3>
       <select id="jurnalKelas" onchange="renderNilaiSiswaModal()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]"></select>
       <select id="jurnalMateri" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]"></select>
+            <input id="jurnalEditRowIdx" type="hidden" value="" />
+      <input id="jurnalKeterangan" type="text" placeholder="Keterangan (mis: Pertemuan 1 - Pengenalan Materi)"
+        class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
       <div class="bg-[#F6F7F5] rounded-xl p-2.5 border border-gray-200 space-y-1.5">
         <div class="flex items-center justify-between text-[11px] font-semibold text-gray-700">
           <span>Daftar Siswa (Maks. 35 • Boleh Skip)</span>
@@ -995,21 +998,65 @@
       renderJurnalGuru();
     }
 
+       let jurnalPage = 1;
+    const JURNAL_PER_PAGE = 4;
+
+    function gantiHalamanJurnal(delta) {
+      jurnalPage += delta;
+      renderJurnalGuru();
+    }
+
     function renderJurnalGuru() {
       const box = document.getElementById('listJurnalGuru');
       if (!box || !state.session) return;
-      const list = jurnals.filter(j => j.guruId === state.session.id);
+
+      const list = jurnals.filter(j => j.guruId === state.session.id).slice().reverse();
       if (!list.length) {
         box.innerHTML = 'Belum ada jurnal tercatat.';
         return;
       }
-      box.innerHTML = list.slice().reverse().map(j => `
-        <div class="bg-[#F6F7F5] rounded-xl px-3 py-2">
-          <div class="font-bold text-gray-800">${j.kelas} • ${j.tanggal || ''}</div>
-          <div class="text-gray-600">${j.materi}</div>
+
+      const totalPages = Math.max(1, Math.ceil(list.length / JURNAL_PER_PAGE));
+      if (jurnalPage < 1) jurnalPage = 1;
+      if (jurnalPage > totalPages) jurnalPage = totalPages;
+
+      const start = (jurnalPage - 1) * JURNAL_PER_PAGE;
+      const pageItems = list.slice(start, start + JURNAL_PER_PAGE);
+
+      const cards = pageItems.map((j) => {
+        const realIdx = jurnals.findIndex(x => x.id === j.id);
+        return `
+          <div class="bg-[#F6F7F5] rounded-xl px-3 py-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-gray-800">${j.kelas} • ${j.tanggal || ''}</div>
+              <div class="text-gray-700 font-medium">${j.materi}</div>
+              ${j.keterangan ? `<div class="text-[11px] text-[#2E6F5E] mt-0.5">${j.keterangan}</div>` : ''}
+            </div>
+            <button type="button" onclick="editJurnal(${realIdx})"
+              class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-semibold text-[#2E6F5E]">
+              Edit
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const nav = totalPages > 1 ? `
+        <div class="flex items-center justify-between pt-2 text-[11px]">
+          <button type="button" onclick="gantiHalamanJurnal(-1)" ${jurnalPage === 1 ? 'disabled' : ''}
+            class="px-3 py-1 rounded-lg bg-gray-100 text-gray-700 font-semibold disabled:opacity-40">
+            ‹ Prev
+          </button>
+          <span class="text-gray-500 font-medium">Hal ${jurnalPage} / ${totalPages} (${list.length} pertemuan)</span>
+          <button type="button" onclick="gantiHalamanJurnal(1)" ${jurnalPage === totalPages ? 'disabled' : ''}
+            class="px-3 py-1 rounded-lg bg-[#E8F1EE] text-[#2E6F5E] font-semibold disabled:opacity-40">
+            Next ›
+          </button>
         </div>
-      `).join('');
+      ` : '';
+
+      box.innerHTML = cards + nav;
     }
+
 
     function updateGpsUI() {
       document.getElementById('gpsCoordText').textContent = `${cfg.lat}, ${cfg.lng}`;
@@ -1294,15 +1341,33 @@
       `).join('');
     }
 
-    function bukaModalJurnal() {
+       function bukaModalJurnal() {
+      document.getElementById('jurnalEditRowIdx').value = '';
+      document.getElementById('jurnalKeterangan').value = '';
       isiDropdownJurnal();
       renderNilaiSiswaModal();
       bukaModal('modalJurnal');
     }
+        function editJurnal(realIdx) {
+      const j = jurnals[realIdx];
+      if (!j) return;
+      isiDropdownJurnal();
+      document.getElementById('jurnalEditRowIdx').value = j.rowIdx || '';
+      document.getElementById('jurnalKelas').value = j.kelas || '';
+      document.getElementById('jurnalMateri').value = j.materi || '';
+      document.getElementById('jurnalKeterangan').value = j.keterangan || '';
+      renderNilaiSiswaModal();
+      bukaModal('modalJurnal');
+      showToast('Mode Edit: ubah data/keterangan lalu klik Simpan Harian.', 'info', 2500);
+    }
 
-    async function simpanJurnal(jenisNilai = 'harian') {
+
+
+     async function simpanJurnal(jenisNilai = 'harian') {
       const kelas = (document.getElementById('jurnalKelas').value || '').trim();
       const materi = (document.getElementById('jurnalMateri').value || '').trim();
+      const keterangan = (document.getElementById('jurnalKeterangan').value || '').trim();
+      const editRowIdx = parseInt(document.getElementById('jurnalEditRowIdx').value, 10) || 0;
       if (jenisNilai === 'harian' && !materi) return showToast('Pilih materi jurnal harian.', 'err');
 
       const nilaiList = Array.from(document.querySelectorAll('.inp-nilai-siswa'))
@@ -1314,12 +1379,15 @@
         }));
 
       const item = {
-        id: 'J' + Date.now(),
+        id: editRowIdx ? ('J_' + editRowIdx + '_' + state.session.id) : ('J' + Date.now()),
+        rowIdx: editRowIdx || '',
+        editRowIdx: editRowIdx || '',
         tanggal: new Date().toLocaleDateString('id-ID'),
         guruId: state.session.id,
         guruNama: state.session.nama,
         kelas,
         materi: materi || ('Input Nilai ' + jenisNilai.toUpperCase()),
+        keterangan,
         jenisNilai,
         nilaiList,
         synced: false
@@ -1333,14 +1401,24 @@
       }
 
       if (jenisNilai === 'harian') {
-        jurnals.push(item);
+        if (editRowIdx) {
+          const foundIdx = jurnals.findIndex(x => Number(x.rowIdx) === editRowIdx);
+          if (foundIdx >= 0) jurnals[foundIdx] = Object.assign({}, jurnals[foundIdx], item);
+        } else {
+          jurnals.push(item);
+          jurnalPage = 1;
+        }
         saveJSON(KEY_JURNAL, jurnals);
         renderJurnalGuru();
       }
+
+      document.getElementById('jurnalEditRowIdx').value = '';
+      document.getElementById('jurnalKeterangan').value = '';
       document.querySelectorAll('.inp-nilai-siswa').forEach(el => { el.value = ''; });
       updateSyncUI();
-      showToast(jenisNilai === 'harian' ? 'Jurnal & nilai harian tersimpan.' : `Nilai ${jenisNilai.toUpperCase()} tersimpan (menimpa nilai lama).`);
+      showToast(editRowIdx ? 'Perubahan jurnal & nilai disimpan.' : (jenisNilai === 'harian' ? 'Jurnal & nilai harian tersimpan.' : `Nilai ${jenisNilai.toUpperCase()} tersimpan.`));
     }
+
 
         async function cetakRekapNilai() {
       const kelas = (document.getElementById('jurnalKelas')?.value || '').trim();
