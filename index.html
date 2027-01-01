@@ -40,7 +40,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru &amp; Honor • v4.1.2 PWA</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru &amp; Honor • v4.2.0 PWA</p>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
@@ -138,17 +138,20 @@
               <div class="text-xs font-bold text-gray-900">Lokasi &amp; Radius GPS</div>
               <div id="gpsCoordText" class="text-[11px] text-gray-500">-7.0938, 113.6812</div>
             </div>
-            <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Dalam Radius</span>
+            <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Mengecek...</span>
           </div>
           <div class="grid grid-cols-2 gap-3 bg-[#F6F7F5] rounded-xl p-3 text-xs mb-3">
-            <div><span class="text-gray-500 block">Jarak Anda:</span><b id="gpsJarakText" class="text-gray-900">18 meter</b></div>
+            <div><span class="text-gray-500 block">Jarak Anda:</span><b id="gpsJarakText" class="text-gray-900">-</b></div>
             <div><span class="text-gray-500 block">Batas Radius:</span><b id="gpsRadiusText" class="text-gray-900">50 meter</b></div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div id="gpsSimControls" class="hidden grid-cols-3 gap-2">
             <button type="button" onclick="setSimGps(18)" class="py-2 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold">Simulasi Dalam</button>
             <button type="button" onclick="setSimGps(120)" class="py-2 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-semibold">Simulasi Luar</button>
             <button type="button" onclick="cekGpsAsli()" class="py-2 rounded-xl bg-gray-100 text-gray-700 text-[11px] font-semibold">GPS Asli</button>
           </div>
+          <button type="button" id="btnRefreshGps" onclick="cekGpsAsli(false)" class="w-full mt-2 py-2 rounded-xl bg-gray-100 text-gray-700 text-[11px] font-semibold">
+            Perbarui Lokasi GPS
+          </button>
         </section>
 
         <section class="grid grid-cols-2 gap-3">
@@ -279,6 +282,10 @@
             <label class="block text-gray-600 mb-1">URL Web App Google Apps Script</label>
             <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" />
           </div>
+          <label class="flex items-center justify-between bg-[#F6F7F5] rounded-xl px-3 py-2.5 text-xs cursor-pointer">
+            <span class="font-medium text-gray-700">Mode Developer: Tombol Simulasi GPS</span>
+            <input id="toggleDevGps" type="checkbox" onchange="setDevGpsSim(this.checked)" class="accent-[#2E6F5E] w-4 h-4" />
+          </label>
           <button type="button" onclick="simpanConfigTeknis()" class="w-full bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Simpan Pengaturan Teknis</button>
         </section>
 
@@ -427,6 +434,7 @@
     const KEY_LOGS    = 'misti_v410_logs';
     const KEY_IZIN    = 'misti_v410_izin';
     const KEY_JURNAL  = 'misti_v410_jurnal';
+    const KEY_DEV_GPS = 'misti_v410_dev_gps';
 
     const DEFAULT_GURUS = [
       { id: 'G001', nama: 'Ali Musthafa, S.Kom', jabatan: 'Guru TIK / Operator', pin: '1234', aktif: true },
@@ -440,11 +448,14 @@
       gasUrl: GAS_URL_DEFAULT
     };
 
+    let devGpsSim = localStorage.getItem(KEY_DEV_GPS) === '1';
+    let gpsRealSynced = false;
+
     let state = {
       loginRole: 'guru',
       session: null,
       simOffline: false,
-      gpsJarak: 18,
+      gpsJarak: null,
       pendingAbsenJenis: 'masuk',
       activeTab: 'beranda'
     };
@@ -463,6 +474,31 @@
     let logs    = loadJSON(KEY_LOGS, []);
     let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
+
+    function applyDevGpsVisibility() {
+      const box = document.getElementById('gpsSimControls');
+      if (box) {
+        box.classList.toggle('hidden', !devGpsSim);
+        box.classList.toggle('grid', devGpsSim);
+      }
+      const chk = document.getElementById('toggleDevGps');
+      if (chk) chk.checked = devGpsSim;
+    }
+
+    function setDevGpsSim(enabled) {
+      devGpsSim = Boolean(enabled);
+      localStorage.setItem(KEY_DEV_GPS, devGpsSim ? '1' : '0');
+      applyDevGpsVisibility();
+      if (!devGpsSim) {
+        gpsRealSynced = false;
+        state.gpsJarak = null;
+        updateGpsUI();
+        if (state.session?.role === 'guru') cekGpsAsli(true);
+        showToast('Mode Developer mati: kembali ke GPS asli.');
+      } else {
+        showToast('Mode Developer aktif: tombol simulasi GPS ditampilkan.');
+      }
+    }
 
     function getTodayStr() {
       const now = new Date();
@@ -732,6 +768,7 @@
             saveJSON(KEY_SESSION, data.session);
             state.session = data.session;
             state.activeTab = 'beranda';
+            gpsRealSynced = false;
             document.getElementById('loginPinInput').value = '';
             renderApp();
             return;
@@ -765,6 +802,7 @@
       saveJSON(KEY_SESSION, sessionData);
       state.session = sessionData;
       state.activeTab = 'beranda';
+      gpsRealSynced = false;
       document.getElementById('loginPinInput').value = '';
       renderApp();
     }
@@ -773,6 +811,7 @@
       hentikanKameraSelfie();
       localStorage.removeItem(KEY_SESSION);
       state.session = null;
+      gpsRealSynced = false;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       populateLoginGurus();
@@ -894,7 +933,12 @@
         bp.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600');
       }
 
+      applyDevGpsVisibility();
       updateGpsUI();
+      if (!devGpsSim && !gpsRealSynced) {
+        cekGpsAsli(true);
+      }
+
       updateAbsenButtonsState();
       const myLogs = logs.filter(l => l.guruId === s.id);
       document.getElementById('riwayatCount').textContent = myLogs.length + ' catatan';
@@ -903,24 +947,52 @@
 
     function updateGpsUI() {
       document.getElementById('gpsCoordText').textContent = `${cfg.lat}, ${cfg.lng}`;
-      document.getElementById('gpsJarakText').textContent = `${state.gpsJarak} meter`;
       document.getElementById('gpsRadiusText').textContent = `${cfg.radius} meter`;
-      const inside = state.gpsJarak <= cfg.radius;
       const badge = document.getElementById('gpsBadge');
+      const jarakEl = document.getElementById('gpsJarakText');
+
+      if (state.gpsJarak === null || state.gpsJarak === undefined || isNaN(state.gpsJarak)) {
+        jarakEl.textContent = 'Belum terdeteksi';
+        badge.textContent = 'Mengecek GPS';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600';
+        return;
+      }
+
+      jarakEl.textContent = `${state.gpsJarak} meter`;
+      const inside = state.gpsJarak <= cfg.radius;
       badge.textContent = inside ? 'Dalam Radius' : 'Luar Radius';
       badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (inside ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600');
     }
 
-    function setSimGps(m) { state.gpsJarak = m; updateGpsUI(); }
-    function cekGpsAsli() {
-      if (!navigator.geolocation) return showToast('GPS tidak didukung browser ini.', 'err');
-      navigator.geolocation.getCurrentPosition(pos => {
-        const R = 6371e3, dLat = (pos.coords.latitude - cfg.lat) * Math.PI / 180, dLon = (pos.coords.longitude - cfg.lng) * Math.PI / 180;
-        const a = Math.sin(dLat/2)**2 + Math.cos(cfg.lat*Math.PI/180)*Math.cos(pos.coords.latitude*Math.PI/180)*Math.sin(dLon/2)**2;
-        state.gpsJarak = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-        updateGpsUI();
-        showToast('Lokasi GPS asli diperbarui.');
-      }, () => showToast('Gagal mengambil GPS asli.', 'err'));
+    function setSimGps(m) {
+      state.gpsJarak = m;
+      gpsRealSynced = false;
+      updateGpsUI();
+    }
+
+    function cekGpsAsli(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast('GPS tidak didukung browser ini.', 'err');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const R = 6371e3;
+          const dLat = (pos.coords.latitude - cfg.lat) * Math.PI / 180;
+          const dLon = (pos.coords.longitude - cfg.lng) * Math.PI / 180;
+          const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(cfg.lat * Math.PI / 180) * Math.cos(pos.coords.latitude * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+          state.gpsJarak = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+          gpsRealSynced = true;
+          updateGpsUI();
+          if (!silent) showToast('Lokasi GPS asli diperbarui.');
+        },
+        () => {
+          if (!silent) showToast('Gagal mengambil GPS asli. Pastikan izin lokasi aktif.', 'err');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
     }
 
     function bolehAbsenEvent() {
@@ -932,6 +1004,10 @@
         return showToast(`Anda sudah absen ${jenis} hari ini (maksimal 1x/hari).`, 'err');
       }
       if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada ' + cfg.modeLabel, 'err');
+      if (state.gpsJarak === null || isNaN(state.gpsJarak)) {
+        cekGpsAsli(false);
+        return showToast('Menunggu lokasi GPS asli. Coba lagi setelah jarak muncul atau gunakan QR Cadangan.', 'err');
+      }
       if (state.gpsJarak > cfg.radius) return showToast('Di luar radius sekolah! Gunakan Scan QR Cadangan.', 'err');
       state.pendingAbsenJenis = jenis;
       document.getElementById('selfieTitle').textContent = jenis === 'masuk' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang';
@@ -1006,6 +1082,7 @@
       const tanggal = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
       const waktu = `${pad(now.getHours())}.${pad(now.getMinutes())} WIB`;
       const metode = metodeOverride || 'GPS + Selfie';
+      const jarakKirim = state.gpsJarak !== null ? state.gpsJarak : '';
 
       let synced = false;
       let fotoUrl = selfieFotoData;
@@ -1024,7 +1101,7 @@
             jenis,
             mode: cfg.modeLabel,
             metode,
-            jarak: state.gpsJarak,
+            jarak: jarakKirim,
             selfieBase64: selfieFotoData
           });
           if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
@@ -1043,7 +1120,7 @@
       logs.push({
         id: logId, guruId: state.session.id, guruNama: state.session.nama,
         jenis, modeJenis: cfg.modeJenis, modeLabel: cfg.modeLabel,
-        jarak: state.gpsJarak, metode, waktu, tanggal, synced, fotoUrl
+        jarak: jarakKirim, metode, waktu, tanggal, synced, fotoUrl
       });
       saveJSON(KEY_LOGS, logs);
       tutupModal('modalSelfie');
@@ -1312,6 +1389,8 @@
       document.getElementById('cfgJamMasuk').value = cfg.jamMasuk;
       document.getElementById('cfgQr').value = cfg.qr;
       document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
+      const chkDev = document.getElementById('toggleDevGps');
+      if (chkDev) chkDev.checked = devGpsSim;
       renderGuruList('listGuruAdmin');
       document.getElementById('listLogAdmin').innerHTML = renderLogCardsHtml(logs);
     }
@@ -1324,6 +1403,7 @@
       cfg.qr = document.getElementById('cfgQr').value.trim() || cfg.qr;
       cfg.gasUrl = document.getElementById('cfgGasUrl').value.trim();
       saveJSON(KEY_CFG, cfg);
+      gpsRealSynced = false;
       showToast('Pengaturan teknis & URL GAS disimpan.');
     }
 
@@ -1431,7 +1511,16 @@
     }
 
     (function init() {
+      const qp = new URLSearchParams(location.search);
+      if (qp.get('devgps') === '1') {
+        devGpsSim = true;
+        localStorage.setItem(KEY_DEV_GPS, '1');
+      } else if (qp.get('devgps') === '0') {
+        devGpsSim = false;
+        localStorage.setItem(KEY_DEV_GPS, '0');
+      }
       initDynamicManifest();
+      applyDevGpsVisibility();
       populateLoginGurus();
       const saved = loadJSON(KEY_SESSION, null);
       if (saved && saved.exp > Date.now()) { state.session = saved; renderApp(); }
