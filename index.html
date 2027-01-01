@@ -40,7 +40,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v4.1.2 PWA</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru &amp; Honor • v4.1.2 PWA</p>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
@@ -135,7 +135,7 @@
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <div class="text-xs font-bold text-gray-900">Lokasi & Radius GPS</div>
+              <div class="text-xs font-bold text-gray-900">Lokasi &amp; Radius GPS</div>
               <div id="gpsCoordText" class="text-[11px] text-gray-500">-7.0938, 113.6812</div>
             </div>
             <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Dalam Radius</span>
@@ -154,7 +154,7 @@
         <section class="grid grid-cols-2 gap-3">
           <button type="button" id="btnAbsenMasuk" onclick="mulaiAbsen('masuk')" class="text-left bg-[#2E6F5E] text-white rounded-2xl p-4 shadow-sm active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             <div class="text-sm font-bold">Absen Masuk</div>
-            <div id="subAbsenMasuk" class="text-[11px] text-white/80">GPS & Foto Wajib (1x/hari)</div>
+            <div id="subAbsenMasuk" class="text-[11px] text-white/80">GPS &amp; Foto Wajib (1x/hari)</div>
           </button>
           <button type="button" id="btnAbsenPulang" onclick="mulaiAbsen('pulang')" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             <div class="text-sm font-bold">Absen Pulang</div>
@@ -169,11 +169,11 @@
             <div class="text-[11px] text-gray-500">Persetujuan Kamad</div>
           </button>
           <button type="button" onclick="bukaModalJurnal()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="text-sm font-bold">Jurnal & Pengganti</div>
+            <div class="text-sm font-bold">Jurnal &amp; Pengganti</div>
             <div class="text-[11px] text-gray-500">Catat Pembelajaran</div>
           </button>
           <button type="button" onclick="bukaModalHonorGuru()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
-            <div class="text-sm font-bold">Rekap & Honor</div>
+            <div class="text-sm font-bold">Rekap &amp; Honor</div>
             <div class="text-[11px] text-gray-500">Estimasi Otomatis</div>
           </button>
         </section>
@@ -237,14 +237,14 @@
 
         <section id="secKamadLog" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-gray-900">Log & Foto Selfie Guru</h2>
+            <h2 class="text-sm font-bold text-gray-900">Log &amp; Foto Selfie Guru</h2>
             <button type="button" onclick="muatSemuaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
           </div>
           <div id="listLogKamad" class="space-y-2 text-xs text-gray-600">Belum ada log.</div>
         </section>
 
         <section id="secKamadLaporan" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
-          <h2 class="text-sm font-bold text-gray-900">Rekap Honor Otomatis & Cetak A4</h2>
+          <h2 class="text-sm font-bold text-gray-900">Rekap Honor Otomatis &amp; Cetak A4</h2>
           <div id="ringkasanHonorKamad" class="space-y-2 text-xs"></div>
           <div class="grid grid-cols-3 gap-2 pt-2">
             <button type="button" onclick="cetakLaporan('kbm')" class="bg-[#2E6F5E] text-white text-xs font-semibold py-2.5 rounded-xl">Cetak KBM</button>
@@ -264,7 +264,7 @@
         <section id="adminModePanel" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3"></section>
 
         <section id="secAdminGps" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
-          <h2 class="text-sm font-bold text-gray-900">Pengaturan Teknis GPS, QR & GAS</h2>
+          <h2 class="text-sm font-bold text-gray-900">Pengaturan Teknis GPS, QR &amp; GAS</h2>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div><label class="block text-gray-600 mb-1">Latitude Sekolah</label><input id="cfgLat" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
             <div><label class="block text-gray-600 mb-1">Longitude Sekolah</label><input id="cfgLng" type="text" class="w-full rounded-xl border border-gray-200 px-3 py-2 bg-[#F6F7F5]" /></div>
@@ -295,7 +295,7 @@
 
         <section id="secAdminLog" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-gray-900">Log & Foto Selfie Guru</h2>
+            <h2 class="text-sm font-bold text-gray-900">Log &amp; Foto Selfie Guru</h2>
             <button type="button" onclick="muatSemuaServer(true)" class="bg-[#E8F1EE] text-[#2E6F5E] text-[11px] font-semibold px-2.5 py-1 rounded-lg">Refresh</button>
           </div>
           <div id="listLogAdmin" class="space-y-2 text-xs text-gray-600">Belum ada log.</div>
@@ -307,7 +307,7 @@
       </footer>
     </main>
 
-    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-2 z-30 flex items-center justify-around"></nav>
+    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-1.5 z-30 flex items-center justify-around"></nav>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -363,7 +363,7 @@
 
   <div id="modalJurnal" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
-      <h3 class="font-bold text-sm text-gray-900">Jurnal Mengajar & Guru Pengganti</h3>
+      <h3 class="font-bold text-sm text-gray-900">Jurnal Mengajar &amp; Guru Pengganti</h3>
       <input id="jurnalKelas" type="text" placeholder="Kelas / Mapel (mis: 5A - Matematika)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]" />
       <textarea id="jurnalMateri" rows="3" placeholder="Materi atau catatan pembelajaran..." class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-[#F6F7F5]"></textarea>
       <div class="flex gap-2">
@@ -375,7 +375,7 @@
 
   <div id="modalHonor" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
-      <h3 class="font-bold text-sm text-gray-900">Estimasi Rekap & Honor Saya</h3>
+      <h3 class="font-bold text-sm text-gray-900">Estimasi Rekap &amp; Honor Saya</h3>
       <div id="isiModalHonor" class="text-xs space-y-2 bg-[#F6F7F5] p-3.5 rounded-xl"></div>
       <button type="button" onclick="tutupModal('modalHonor')" class="w-full py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Tutup</button>
     </div>
@@ -603,19 +603,82 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    function toDrivePreviewUrl(url) {
+    function extractDriveFileId(url) {
       if (!url) return '';
-      if (String(url).startsWith('data:image/')) return url;
-      const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      return m ? `https://drive.google.com/uc?export=view&id=${m[1]}` : url;
+      const s = String(url);
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function toDrivePreviewUrl(url, size = 800) {
+      if (!url) return '';
+      const s = String(url);
+      if (s.startsWith('data:image/')) return s;
+      const id = extractDriveFileId(s);
+      return id ? `https://lh3.googleusercontent.com/d/${id}=s${size}` : s;
+    }
+
+    async function loadFotoViaGas(fileId, imgEl) {
+      if (!cfg.gasUrl || !fileId) return false;
+      try {
+        const res = await gasGet({ action: 'getFotoBase64', id: fileId });
+        if (res && res.status === 'ok' && res.dataUrl) {
+          imgEl.src = res.dataUrl;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function handleThumbError(imgEl, rawUrl) {
+      const id = extractDriveFileId(rawUrl);
+      if (!id) { imgEl.classList.add('hidden'); return; }
+      const step = Number(imgEl.dataset.retry || 0);
+      if (step === 0) {
+        imgEl.dataset.retry = '1';
+        imgEl.src = `https://drive.google.com/thumbnail?id=${id}&sz=w300`;
+      } else if (step === 1) {
+        imgEl.dataset.retry = '2';
+        loadFotoViaGas(id, imgEl).then(ok => {
+          if (!ok) imgEl.classList.add('hidden');
+        });
+      } else {
+        imgEl.classList.add('hidden');
+      }
     }
 
     function bukaPreviewFoto(url) {
       if (!url || url === 'GAGAL_UPLOAD_FOTO') return showToast('Foto tidak tersedia.', 'err');
-      document.getElementById('imgPreviewFoto').src = toDrivePreviewUrl(url);
+      const img = document.getElementById('imgPreviewFoto');
       const link = document.getElementById('linkDriveFoto');
-      if (String(url).startsWith('data:image/')) link.classList.add('hidden');
-      else { link.classList.remove('hidden'); link.href = url; }
+      const rawUrl = String(url);
+      const fileId = extractDriveFileId(rawUrl);
+
+      delete img.dataset.retry;
+      img.classList.remove('hidden');
+      img.onerror = function () {
+        const step = Number(img.dataset.retry || 0);
+        if (fileId && step === 0) {
+          img.dataset.retry = '1';
+          img.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+        } else if (fileId && step === 1) {
+          img.dataset.retry = '2';
+          loadFotoViaGas(fileId, img).then(ok => {
+            if (!ok) showToast('Preview gagal dimuat, klik "Buka di Drive".', 'err');
+          });
+        } else {
+          img.onerror = null;
+          showToast('Preview gagal dimuat, klik "Buka di Drive".', 'err');
+        }
+      };
+
+      img.src = toDrivePreviewUrl(rawUrl, 1000);
+      if (rawUrl.startsWith('data:image/')) {
+        link.classList.add('hidden');
+      } else {
+        link.classList.remove('hidden');
+        link.href = rawUrl;
+      }
       bukaModal('modalPreviewFoto');
     }
 
@@ -715,6 +778,21 @@
       populateLoginGurus();
     }
 
+    function navIconSvg(key) {
+      const icons = {
+        beranda: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>',
+        riwayat: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        jurnal: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+        izin: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>',
+        profil: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
+        guru: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        log: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+        laporan: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16v-8"/><path d="M17 16v-3"/></svg>',
+        gps: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.686 7-12a7 7 0 1 0-14 0c0 6.314 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>'
+      };
+      return icons[key] || '';
+    }
+
     function renderBottomNav() {
       const role = state.session.role;
       let items = role === 'guru'
@@ -743,7 +821,7 @@
       window.__navItems = items;
       document.getElementById('bottomNav').innerHTML = items.map(it => {
         const active = state.activeTab === it.key;
-        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-2 text-[11px] font-semibold rounded-lg ${active ? 'text-[#2E6F5E] bg-[#E8F1EE]' : 'text-gray-600'}">${it.label}</button>`;
+        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-1.5 px-1 text-[10px] font-semibold rounded-lg flex flex-col items-center justify-center gap-0.5 ${active ? 'text-[#2E6F5E] bg-[#E8F1EE]' : 'text-gray-600'}">${navIconSvg(it.key)}<span>${it.label}</span></button>`;
       }).join('');
     }
 
@@ -779,10 +857,16 @@
       return list.slice().reverse().map(l => {
         const hasFoto = l.fotoUrl && l.fotoUrl !== 'GAGAL_UPLOAD_FOTO';
         const safeUrl = String(l.fotoUrl || '').replace(/'/g, "\\'");
-        return `<div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <b>${l.guruNama}</b> (${l.jenis})
-            <div class="text-[10px] text-gray-500">${l.tanggal || ''} • ${l.modeLabel} • ${l.metode}</div>
+        const thumbUrl = hasFoto ? toDrivePreviewUrl(l.fotoUrl, 200) : '';
+        return `<div class="bg-[#F6F7F5] rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${hasFoto
+              ? `<img src="${thumbUrl}" alt="Foto" onclick="bukaPreviewFoto('${safeUrl}')" onerror="handleThumbError(this, '${safeUrl}')" class="w-11 h-11 rounded-lg object-cover border border-gray-200 bg-white shrink-0 cursor-pointer" />`
+              : `<div class="w-11 h-11 rounded-lg bg-gray-200/70 text-gray-400 flex items-center justify-center text-[9px] shrink-0">No Foto</div>`}
+            <div class="min-w-0">
+              <div class="truncate"><b>${l.guruNama}</b> (${l.jenis})</div>
+              <div class="text-[10px] text-gray-500 truncate">${l.tanggal || ''} • ${l.modeLabel} • ${l.metode}</div>
+            </div>
           </div>
           <div class="text-right shrink-0 flex flex-col items-end gap-1">
             <span class="text-[10px] text-gray-700">${l.waktu}</span>
@@ -1355,6 +1439,3 @@
   </script>
 </body>
 </html>
-```[cite: 16]
-
-Catatan kecil: untuk validasi 1x/hari lintas perangkat (misalnya guru login di HP lain), sebaiknya Anda juga memanggil `getLogs` atau menambahkan pengecekan harian di `handleAbsen()` pada `Code.gs` agar tidak bisa di-bypass dari `localStorage`[cite: 10, 16].
