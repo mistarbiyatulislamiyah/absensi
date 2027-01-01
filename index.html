@@ -1342,7 +1342,7 @@
       showToast(jenisNilai === 'harian' ? 'Jurnal & nilai harian tersimpan.' : `Nilai ${jenisNilai.toUpperCase()} tersimpan (menimpa nilai lama).`);
     }
 
-    async function cetakRekapNilai() {
+        async function cetakRekapNilai() {
       const kelas = (document.getElementById('jurnalKelas')?.value || '').trim();
       if (!cfg.gasUrl) return showToast('URL GAS belum diatur di Admin.', 'err');
       try {
@@ -1354,31 +1354,50 @@
           kelas
         });
         const rekap = res.rekap || [];
-        const rows = rekap.map((r, i) => `
-          <tr>
-            <td style="border:1px solid #333;padding:5px;text-align:center;">${i + 1}</td>
-            <td style="border:1px solid #333;padding:5px;">${r.nisn}</td>
-            <td style="border:1px solid #333;padding:5px;">${r.nama}</td>
-            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.rataHarian ?? '-'}</td>
-            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.uts ?? '-'}</td>
-            <td style="border:1px solid #333;padding:5px;text-align:center;">${r.asas ?? '-'}</td>
-            <td style="border:1px solid #333;padding:5px;text-align:center;"><b>${r.nilaiAkhir ?? '-'}</b></td>
-          </tr>
-        `).join('');
+        const tanggalList = res.tanggalList || [];
+
+        const thTanggal = tanggalList.map(t => {
+          const shortTgl = t.length >= 5 ? t.slice(0, 5) : t; // tampil "dd/MM"
+          return `<th style="border:1px solid #333;padding:4px;font-size:10px;">${shortTgl}</th>`;
+        }).join('');
+
+        const rows = rekap.map((r, i) => {
+          const tdTanggal = tanggalList.map(t => {
+            const v = r.harianByTanggal && r.harianByTanggal[t] !== undefined ? r.harianByTanggal[t] : '-';
+            return `<td style="border:1px solid #333;padding:4px;text-align:center;">${v}</td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td style="border:1px solid #333;padding:4px;text-align:center;">${i + 1}</td>
+              <td style="border:1px solid #333;padding:4px;">${r.nisn}</td>
+              <td style="border:1px solid #333;padding:4px;">${r.nama}</td>
+              ${tdTanggal}
+              <td style="border:1px solid #333;padding:4px;text-align:center;"><b>${r.rataHarian ?? '-'}</b></td>
+              <td style="border:1px solid #333;padding:4px;text-align:center;">${r.uts ?? '-'}</td>
+              <td style="border:1px solid #333;padding:4px;text-align:center;">${r.asas ?? '-'}</td>
+              <td style="border:1px solid #333;padding:4px;text-align:center;"><b>${r.nilaiAkhir ?? '-'}</b></td>
+            </tr>
+          `;
+        }).join('');
+
         const area = document.getElementById('printArea');
         area.innerHTML = `
-          <h2 style="text-align:center;font-weight:bold;margin-bottom:4px;">REKAP NILAI KESELURUHAN</h2>
+          <h2 style="text-align:center;font-weight:bold;margin-bottom:4px;">REKAP NILAI HARIAN PER PERTEMUAN &amp; NILAI AKHIR</h2>
           <p style="text-align:center;font-size:11px;margin-bottom:10px;">MTs Tarbiyatul Islamiyah ${kelas ? '(' + kelas + ')' : ''} • Bobot: 50% Harian, 20% UTS, 30% ASAS</p>
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <thead><tr>
-              <th style="border:1px solid #333;padding:5px;">No</th>
-              <th style="border:1px solid #333;padding:5px;">NISN</th>
-              <th style="border:1px solid #333;padding:5px;">Nama</th>
-              <th style="border:1px solid #333;padding:5px;">Harian</th>
-              <th style="border:1px solid #333;padding:5px;">UTS</th>
-              <th style="border:1px solid #333;padding:5px;">ASAS</th>
-              <th style="border:1px solid #333;padding:5px;">Nilai Akhir</th>
-            </tr></thead>
+          <table style="width:100%;border-collapse:collapse;font-size:10px;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #333;padding:4px;">No</th>
+                <th style="border:1px solid #333;padding:4px;">NISN</th>
+                <th style="border:1px solid #333;padding:4px;">Nama</th>
+                ${thTanggal}
+                <th style="border:1px solid #333;padding:4px;">Rata</th>
+                <th style="border:1px solid #333;padding:4px;">UTS</th>
+                <th style="border:1px solid #333;padding:4px;">ASAS</th>
+                <th style="border:1px solid #333;padding:4px;">Akhir</th>
+              </tr>
+            </thead>
             <tbody>${rows}</tbody>
           </table>
         `;
@@ -1389,6 +1408,7 @@
         showToast('Gagal memuat rekap nilai.', 'err');
       }
     }
+
 
     function hitungHonorGuru(gid) {
       const hadirKbm = logs.filter(l => l.guruId === gid && l.jenis === 'masuk' && l.modeJenis === 'kbm').length;
