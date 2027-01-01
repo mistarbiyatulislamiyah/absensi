@@ -40,7 +40,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-[#2E6F5E] text-white flex items-center justify-center font-bold text-2xl tracking-wide shadow-sm mb-3">MI</div>
         <h1 class="text-lg font-bold text-gray-900">MIS Tarbiyatul Islamiyah</h1>
-        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v4.1.1 PWA</p>
+        <p class="text-xs text-gray-500 mt-0.5">Sistem Absensi Guru & Honor • v4.1.2 PWA</p>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5 bg-[#F6F7F5] p-1 rounded-xl mb-5">
@@ -70,8 +70,7 @@
         Masuk ke Sistem
       </button>
 
-      <button type="button" id="btnInstallLogin" onclick="installApp()" class="w-full mt-2.5 bg-[#E8F1EE] hover:bg-[#dce9e4] text-[#2E6F5E] font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+      <button type="button" id="btnInstallLogin" onclick="installApp()" class="w-full mt-2.5 bg-[#E8F1EE] hover:bg-[#dce9e4] text-[#2E6F5E] font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center">
         <span>Install App di Layar Utama</span>
       </button>
 
@@ -91,12 +90,8 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="installApp()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center" title="Install App">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
-        </button>
-        <button type="button" onclick="tampilkanNotif()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center" title="Notifikasi">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-        </button>
+        <button type="button" onclick="installApp()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold">Install</button>
+        <button type="button" onclick="tampilkanNotif()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold">Info</button>
         <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">Keluar</button>
       </div>
     </header>
@@ -115,7 +110,7 @@
       </label>
     </div>
 
-    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+    <main class="flex-1 px-4 pt-4 pb-24 space-y-4">
       <div id="toastBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-sm"></div>
 
       <!-- ==================== VIEW: GURU ==================== -->
@@ -139,14 +134,9 @@
 
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-[#E8F1EE] text-[#2E6F5E] flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-gray-900">Lokasi & Radius GPS</div>
-                <div id="gpsCoordText" class="text-[11px] text-gray-500">-7.0938, 113.6812</div>
-              </div>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Lokasi & Radius GPS</div>
+              <div id="gpsCoordText" class="text-[11px] text-gray-500">-7.0938, 113.6812</div>
             </div>
             <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Dalam Radius</span>
           </div>
@@ -162,13 +152,13 @@
         </section>
 
         <section class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="mulaiAbsen('masuk')" class="text-left bg-[#2E6F5E] text-white rounded-2xl p-4 shadow-sm active:scale-[0.98] transition">
+          <button type="button" id="btnAbsenMasuk" onclick="mulaiAbsen('masuk')" class="text-left bg-[#2E6F5E] text-white rounded-2xl p-4 shadow-sm active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             <div class="text-sm font-bold">Absen Masuk</div>
-            <div class="text-[11px] text-white/80">GPS & Kamera Selfie</div>
+            <div id="subAbsenMasuk" class="text-[11px] text-white/80">GPS & Foto Wajib (1x/hari)</div>
           </button>
-          <button type="button" onclick="mulaiAbsen('pulang')" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
+          <button type="button" id="btnAbsenPulang" onclick="mulaiAbsen('pulang')" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             <div class="text-sm font-bold">Absen Pulang</div>
-            <div class="text-[11px] text-gray-500">Selesai Tugas</div>
+            <div id="subAbsenPulang" class="text-[11px] text-gray-500">Foto Wajib (1x/hari)</div>
           </button>
           <button type="button" onclick="bukaModalQr()" class="text-left bg-white text-gray-900 rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition">
             <div class="text-sm font-bold">Scan QR Cadangan</div>
@@ -317,7 +307,7 @@
       </footer>
     </main>
 
-    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-1.5 z-30 flex items-center justify-around"></nav>
+    <nav id="bottomNav" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-2 py-2 z-30 flex items-center justify-around"></nav>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -329,8 +319,8 @@
         <img id="selfiePreview" class="hidden w-full h-full object-cover" alt="Foto selfie" />
         <canvas id="selfieCanvas" class="hidden"></canvas>
         <div id="selfieFallback" class="flex flex-col items-center px-3 text-center">
-          <svg class="w-9 h-9 text-[#2E6F5E] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-          <span id="selfieStatus">Menyiapkan kamera depan...</span>
+          <span id="selfieStatus" class="font-medium text-gray-700">Menyiapkan kamera depan...</span>
+          <span class="text-[10px] text-gray-400 mt-1">Wajib ambil foto sebelum Kirim Absen</span>
         </div>
       </div>
       <div class="flex gap-2">
@@ -339,7 +329,7 @@
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="tutupModal('modalSelfie')" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Batal</button>
-        <button type="button" onclick="konfirmasiAbsen()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold">Kirim Absen</button>
+        <button type="button" id="btnKirimAbsen" disabled onclick="konfirmasiAbsen()" class="flex-1 py-2.5 rounded-xl bg-[#2E6F5E] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Kirim Absen</button>
       </div>
     </div>
   </div>
@@ -474,6 +464,48 @@
     let izins   = loadJSON(KEY_IZIN, []);
     let jurnals = loadJSON(KEY_JURNAL, []);
 
+    function getTodayStr() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+    }
+
+    function sudahAbsenHariIni(guruId, jenis, tanggal = getTodayStr()) {
+      const targetJenis = String(jenis || '').toLowerCase();
+      return logs.some(l =>
+        String(l.guruId || '') === String(guruId || '') &&
+        String(l.tanggal || '') === tanggal &&
+        String(l.jenis || '').toLowerCase() === targetJenis
+      );
+    }
+
+    function syncKirimAbsenButton() {
+      const btn = document.getElementById('btnKirimAbsen');
+      if (btn) btn.disabled = !selfieFotoData;
+    }
+
+    function updateAbsenButtonsState() {
+      const s = state.session;
+      if (!s || s.role !== 'guru') return;
+      const today = getTodayStr();
+      const doneMasuk = sudahAbsenHariIni(s.id, 'masuk', today);
+      const donePulang = sudahAbsenHariIni(s.id, 'pulang', today);
+
+      const btnMasuk = document.getElementById('btnAbsenMasuk');
+      const subMasuk = document.getElementById('subAbsenMasuk');
+      if (btnMasuk && subMasuk) {
+        btnMasuk.disabled = doneMasuk;
+        subMasuk.textContent = doneMasuk ? 'Sudah absen masuk hari ini' : 'GPS & Foto Wajib (1x/hari)';
+      }
+
+      const btnPulang = document.getElementById('btnAbsenPulang');
+      const subPulang = document.getElementById('subAbsenPulang');
+      if (btnPulang && subPulang) {
+        btnPulang.disabled = donePulang;
+        subPulang.textContent = donePulang ? 'Sudah absen pulang hari ini' : 'Foto Wajib (1x/hari)';
+      }
+    }
+
     async function gasGet(params) {
       const sep = cfg.gasUrl.includes('?') ? '&' : '?';
       const qs = new URLSearchParams(params).toString();
@@ -566,6 +598,7 @@
       if (id === 'modalSelfie') {
         hentikanKameraSelfie();
         selfieFotoData = '';
+        syncKirimAbsenButton();
       }
       document.getElementById(id).classList.add('hidden');
     }
@@ -710,7 +743,7 @@
       window.__navItems = items;
       document.getElementById('bottomNav').innerHTML = items.map(it => {
         const active = state.activeTab === it.key;
-        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-1 text-[10px] font-semibold ${active ? 'text-[#2E6F5E]' : 'text-gray-500'}">${it.label}</button>`;
+        return `<button type="button" onclick="navClick('${it.key}')" class="flex-1 py-2 text-[11px] font-semibold rounded-lg ${active ? 'text-[#2E6F5E] bg-[#E8F1EE]' : 'text-gray-600'}">${it.label}</button>`;
       }).join('');
     }
 
@@ -778,6 +811,7 @@
       }
 
       updateGpsUI();
+      updateAbsenButtonsState();
       const myLogs = logs.filter(l => l.guruId === s.id);
       document.getElementById('riwayatCount').textContent = myLogs.length + ' catatan';
       document.getElementById('listRiwayatGuru').innerHTML = renderLogCardsHtml(myLogs);
@@ -810,6 +844,9 @@
     }
 
     async function mulaiAbsen(jenis) {
+      if (sudahAbsenHariIni(state.session.id, jenis)) {
+        return showToast(`Anda sudah absen ${jenis} hari ini (maksimal 1x/hari).`, 'err');
+      }
       if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia pada ' + cfg.modeLabel, 'err');
       if (state.gpsJarak > cfg.radius) return showToast('Di luar radius sekolah! Gunakan Scan QR Cadangan.', 'err');
       state.pendingAbsenJenis = jenis;
@@ -820,6 +857,7 @@
 
     async function mulaiKameraSelfie() {
       selfieFotoData = '';
+      syncKirimAbsenButton();
       const video = document.getElementById('selfieVideo');
       const preview = document.getElementById('selfiePreview');
       const fallback = document.getElementById('selfieFallback');
@@ -839,7 +877,7 @@
         video.classList.remove('hidden');
         fallback.classList.add('hidden');
       } catch (err) {
-        status.textContent = 'Izin kamera ditolak/tidak tersedia — absen tetap bisa dikirim.';
+        status.textContent = 'Izin kamera ditolak/tidak tersedia — ambil foto diperlukan.';
       }
     }
 
@@ -859,6 +897,7 @@
       preview.classList.remove('hidden');
       video.classList.add('hidden');
       hentikanKameraSelfie();
+      syncKirimAbsenButton();
       showToast('Foto selfie berhasil diambil.');
     }
 
@@ -868,15 +907,24 @@
     }
 
     async function konfirmasiAbsen(metodeOverride) {
+      const jenis = state.pendingAbsenJenis;
+      if (sudahAbsenHariIni(state.session.id, jenis)) {
+        return showToast(`Anda sudah absen ${jenis} hari ini.`, 'err');
+      }
+      if (!selfieFotoData) {
+        syncKirimAbsenButton();
+        return showToast('Wajib ambil foto terlebih dahulu sebelum mengirim absen.', 'err');
+      }
+
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
       const logId = 'L' + Date.now();
       const tanggal = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
       const waktu = `${pad(now.getHours())}.${pad(now.getMinutes())} WIB`;
-      const metode = metodeOverride || (selfieFotoData ? 'GPS + Selfie' : 'GPS');
+      const metode = metodeOverride || 'GPS + Selfie';
 
       let synced = false;
-      let fotoUrl = selfieFotoData || '';
+      let fotoUrl = selfieFotoData;
       let uploadErr = '';
 
       if (cfg.gasUrl && state.session.token && !state.simOffline) {
@@ -889,11 +937,11 @@
             waktu,
             guruId: state.session.id,
             nama: state.session.nama,
-            jenis: state.pendingAbsenJenis,
+            jenis,
             mode: cfg.modeLabel,
             metode,
             jarak: state.gpsJarak,
-            selfieBase64: selfieFotoData || ''
+            selfieBase64: selfieFotoData
           });
           if (out.status !== 'ok') return showToast(out.message || 'Gagal kirim absen.', 'err');
           synced = true;
@@ -910,7 +958,7 @@
 
       logs.push({
         id: logId, guruId: state.session.id, guruNama: state.session.nama,
-        jenis: state.pendingAbsenJenis, modeJenis: cfg.modeJenis, modeLabel: cfg.modeLabel,
+        jenis, modeJenis: cfg.modeJenis, modeLabel: cfg.modeLabel,
         jarak: state.gpsJarak, metode, waktu, tanggal, synced, fotoUrl
       });
       saveJSON(KEY_LOGS, logs);
@@ -926,11 +974,16 @@
 
     function bukaModalQr() { bukaModal('modalQr'); }
     function verifikasiQr() {
+      if (sudahAbsenHariIni(state.session.id, 'masuk')) {
+        return showToast('Anda sudah absen masuk hari ini.', 'err');
+      }
       if (!bolehAbsenEvent()) return showToast('Anda tidak terdaftar sebagai panitia.', 'err');
       if (document.getElementById('inputQrKode').value.trim() !== cfg.qr) return showToast('Kode QR tidak sesuai.', 'err');
       tutupModal('modalQr');
       state.pendingAbsenJenis = 'masuk';
-      konfirmasiAbsen('Scan QR Cadangan');
+      bukaModal('modalSelfie');
+      document.getElementById('selfieTitle').textContent = 'Konfirmasi Absen Masuk (QR)';
+      mulaiKameraSelfie();
     }
 
     function bukaModalIzin() { bukaModal('modalIzin'); }
@@ -1302,3 +1355,6 @@
   </script>
 </body>
 </html>
+```[cite: 16]
+
+Catatan kecil: untuk validasi 1x/hari lintas perangkat (misalnya guru login di HP lain), sebaiknya Anda juga memanggil `getLogs` atau menambahkan pengecekan harian di `handleAbsen()` pada `Code.gs` agar tidak bisa di-bypass dari `localStorage`[cite: 10, 16].
